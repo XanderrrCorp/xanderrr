@@ -25,7 +25,7 @@ def pasa(x, lo=None, hi=None):
     return np.fft.irfft(X * (m[:, None] if x.ndim == 2 else m), len(x), axis=0)
 
 INI = lambda i: L[i]["ini"]
-T_TENSO, T_PORQUE, T_CTA = INI(13) - 0.1, INI(18), INI(24)
+T_TENSO, T_PORQUE, T_CTA = INI(6) - 0.1, INI(10), INI(31)
 musica = np.zeros((N, 2))
 # --- colchón de cuerdas: Dm · Bb · F · C, 4 s por acorde
 PROG = [["D3", "A3", "D4", "F4"], ["A#2", "F3", "A#3", "D4"], ["F3", "A3", "C4", "F4"], ["C3", "G3", "C4", "E4"]]
@@ -84,15 +84,15 @@ def pop():
 def ding():
     t = np.arange(int(1.6 * SR)) / SR
     return sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t / d) for f, a, d in ((1568, 1, .5), (3136, .4, .3), (2349, .35, .4), (4704, .15, .2)))
-ESC = [4, 6, 9, 12, 13, 18, 20, 21, 23, 24]
-cortes = [INI(i) - 0.07 for i in ESC] + [INI(i) - 0.06 for i in (1, 3, 5, 7, 8, 10, 11, 14, 15, 16, 19, 22)]
+ESC = [2, 4, 5, 6, 7, 8, 10, 12, 15, 16, 17, 20, 22, 24, 26, 30, 31]
+cortes = [INI(i) - 0.07 for i in ESC] + [INI(i) - 0.06 for i in (1, 9, 11, 14, 21, 23, 25)]
 for k, c in enumerate(sorted(cortes)): poner(fx, whoosh(), c - 0.14, 0.16, pan=0.5 if k % 2 else -0.5)
 e = lambda i: INI(i) - 0.07
-pops = [0.55, 0.95, INI(1) + .04, INI(3) + .1, INI(3) + 1.5, e(4) + .3, INI(5) + .24, e(6) + .3, INI(7) + .04, INI(8) + .06, e(9) + .3, INI(10) + .04, INI(10) + .72, INI(11) + .44,
-        e(12) + .12, e(13) + .15, INI(13) + 1.1, INI(14) + .04, INI(15) + .2, INI(15) + .44, INI(15) + .7, INI(17) + .1, e(18) + .3, INI(19) + .24, INI(20) + .05, INI(20) + .75, INI(20) + 1.45,
-        e(21) + .8, INI(22) + .6, INI(22) + .75, e(23) + .18, INI(24) - .05, INI(25) + .15, INI(25) + 1.3]
+pops = [0.9, INI(1) + .02, INI(1) + .5, INI(1) + .9, INI(3) + .9, INI(4) + .55, INI(5) + .55, INI(6) + 1.0, INI(7) + .4, e(8) + .05, INI(9) + .4, e(10) + .2, INI(10) + .6, INI(11) + .24,
+        e(12) + .15, INI(12) + .7, INI(12) + 1.0, INI(12) + 1.3, INI(13) + .0, INI(14) + .54, e(15) + .1, e(16) + .1, INI(17) + .45, INI(19) + .2, INI(20) + .7, INI(21) + .45, INI(22) + .6, INI(23) + .45,
+        INI(24) + .15, INI(25) + .1, INI(25) + .6, INI(27), INI(28) + .2, INI(29) + .35, e(30) + .2, INI(31) - .05, INI(32) + .2, INI(32) + 1.4]
 for p_ in pops: poner(fx, pop(), p_, 0.22)
-poner(fx, ding(), T_CTA - 0.03, 0.2); poner(fx, ding(), INI(12) + 0.08, 0.2)      # ding en los dos CTA
+poner(fx, ding(), T_CTA - 0.03, 0.2); poner(fx, ding(), INI(15) + 0.08, 0.2)      # ding en los dos CTA
 
 mezcla = musica + fx + voz[:, None]
 mezcla /= max(1.0, np.abs(mezcla).max() / 0.97)
