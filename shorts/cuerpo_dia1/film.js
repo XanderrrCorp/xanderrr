@@ -574,7 +574,7 @@ const ESCENAS = [
       pildora(t, L(26).ini + 1.0, [['COMENTA:', BLANCO, 54], ['¿QUÉ DEJO MAÑANA?', AMA, 54]], { cy: 610 });
     } },
   { desde: 27, nombre: '14 · …dentro de ti suena esto (loop)', dibuja(t, a) {
-      enSala(CX, t); const fase = t - DUR, f = suave(prog(t, L(27).fin - 0.55, DUR - 0.15));
+      const fase = t - DUR, f = suave(prog(t, L(27).fin - 0.55, DUR - 0.15)); enSala(CX, fase);
       cerebroEstado(t, f, fase); if (f < 0.01) ponSirena(t, 0, false);
       corren(t, fase, f > 0.35);
       const k = suave(prog(t, a.ini, DUR)); camara([lerp(0.9, P0[0][0], k), lerp(3.0, P0[0][1], k), lerp(9.6, P0[0][2], k)], P0[1], P0[2]);
