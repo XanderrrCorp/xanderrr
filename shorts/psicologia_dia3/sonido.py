@@ -1,0 +1,100 @@
+"""Banda sonora sintetizada (cuerdas + violín), efectos y mezcla con la voz. Sale out/mezcla.wav (sin normalizar)."""
+import json, subprocess, wave, pathlib
+import numpy as np
+
+AQUI = pathlib.Path(__file__).parent; SR = 44100
+T = json.loads((AQUI / "out/tiempos.json").read_text()); L = T["lineas"]; DUR = T["dur"]; N = int(DUR * SR)
+rng = np.random.default_rng(7)
+NOTA = {n: i for i, n in enumerate(["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"])}
+def hz(n):                      # "A4" → 440
+    return 440 * 2 ** ((NOTA[n[:-1]] + 12 * (int(n[-1]) + 1) - 69) / 12)
+def cuerda(f, dur, ataque=0.5, cola=0.8, vib=0.0, arm=9, brillo=1.0):
+    t = np.arange(int((dur + cola) * SR)) / SR
+    fase = 2 * np.pi * f * t + (vib * f / 5.6) * np.sin(2 * np.pi * 5.6 * t) * np.clip(t / 0.35, 0, 1)
+    x = sum(np.sin(k * fase + k) * (1 / k) * np.exp(-k * 0.16 / brillo) for k in range(1, arm + 1) if k * f < 9000)
+    env = np.clip(t / ataque, 0, 1) ** 1.5 * np.clip((dur + cola - t) / cola, 0, 1) ** 1.5
+    return x * env
+def poner(pista, x, t0, g=1.0, pan=0.0):
+    i = int(t0 * SR)
+    if i >= N or i < 0: return
+    x = x[: N - i]; pista[i:i + len(x), 0] += x * g * (1 - max(0, pan)); pista[i:i + len(x), 1] += x * g * (1 + min(0, pan))
+def pasa(x, lo=None, hi=None):
+    X = np.fft.rfft(x, axis=0); f = np.fft.rfftfreq(len(x), 1 / SR); m = np.ones_like(f)
+    if lo: m *= 1 / (1 + (lo / np.maximum(f, 1)) ** 4)
+    if hi: m *= 1 / (1 + (f / hi) ** 4)
+    return np.fft.irfft(X * (m[:, None] if x.ndim == 2 else m), len(x), axis=0)
+
+INI = lambda i: L[i]["ini"]
+T_TENSO, T_PORQUE, T_CTA = INI(9) - 0.1, INI(15), INI(30)
+musica = np.zeros((N, 2))
+# --- colchón de cuerdas: Dm · Bb · F · C, 4 s por acorde
+PROG = [["D3", "A3", "D4", "F4"], ["A#2", "F3", "A#3", "D4"], ["F3", "A3", "C4", "F4"], ["C3", "G3", "C4", "E4"]]
+def colchon(t0, t1, prog, g=1.0):
+    t, k = t0, 0
+    while t < t1 - 0.3:
+        d = min(4.0, t1 - t)
+        for j, n in enumerate(prog[k % len(prog)]):
+            for des in (-0.004, 0.004):
+                poner(musica, cuerda(hz(n) * (1 + des), d, 0.7, 1.1, brillo=0.8), t, 0.05 * g, pan=(j - 1.5) * 0.25)
+        t += 4.0; k += 1
+colchon(0, T_TENSO, PROG)
+colchon(T_PORQUE + 0.5, DUR, [["F3", "A3", "C4", "F4"], ["A#2", "F3", "A#3", "D4"], ["C3", "G3", "C4", "E4"], ["D3", "A3", "D4", "F#4"]], 1.1)
+# --- violín solista: entra cuando «empieza a tocar»
+MEL = [("A4", 1), ("D5", 1), ("F5", 1.5), ("E5", .5), ("D5", 1), ("F5", 1), ("A#4", 2), ("C5", 1), ("A4", 1), ("F4", 1.5), ("G4", .5), ("E4", 1), ("G4", 1), ("C5", 2)]
+def melodia(t0, t1, g, notas=MEL):
+    t, k = t0, 0
+    while t < t1 - 0.4:
+        n, d = notas[k % len(notas)]; d = min(d, t1 - t)
+        poner(musica, cuerda(hz(n), d * 0.92, 0.09, 0.3, vib=0.035, arm=12, brillo=1.6), t, 0.05 * g, pan=-0.2); t += d; k += 1
+melodia(8.0, T_TENSO, 1.0)
+melodia(T_PORQUE + 0.5, DUR - 0.5, 0.9, [("C5", 1), ("F5", 1), ("A5", 1.5), ("G5", .5), ("F5", 1), ("D5", 1), ("F5", 2), ("E5", 1), ("G5", 1), ("C5", 2), ("D5", 1), ("F#5", 1), ("A5", 2)])
+# --- tramo tenso: pedal grave en trémolo, pulso y disonancia que sube
+d = T_PORQUE - T_TENSO; t = np.arange(int(d * SR)) / SR; sube = (t / d) ** 1.5
+trem = 0.6 + 0.4 * np.sign(np.sin(2 * np.pi * 11 * t)) * np.clip(np.abs(np.sin(2 * np.pi * 11 * t)) * 3, 0, 1)
+for n, g, p in (("D2", 0.11, 0), ("D3", 0.07, 0.2), ("A3", 0.04, -0.2), ("A#4", 0.03, 0.4), ("A5", 0.022, -0.4), ("C#5", 0.022, 0)):
+    x = cuerda(hz(n), d - 0.25, 0.8, 0.25, brillo=1.2)[: len(t)]
+    poner(musica, x * trem[: len(x)] * (0.45 + 0.55 * sube[: len(x)]), T_TENSO, g, pan=p)
+tp = T_TENSO + 0.5
+while tp < T_PORQUE - 0.3:                       # pulso tipo latido
+    poner(musica, cuerda(hz("D2"), 0.12, 0.01, 0.25, brillo=0.6), tp, 0.2); poner(musica, cuerda(hz("D2"), 0.1, 0.01, 0.22, brillo=0.6), tp + 0.2, 0.13); tp += 0.8
+musica = pasa(musica, lo=70, hi=5200)
+# reverberación sencilla
+ri = rng.standard_normal((int(1.8 * SR), 2)) * np.exp(-np.arange(int(1.8 * SR)) / (0.45 * SR))[:, None]
+rev = np.stack([np.fft.irfft(np.fft.rfft(musica[:, c], N + len(ri)) * np.fft.rfft(ri[:, c], N + len(ri)))[:N] for c in (0, 1)], 1)
+musica = musica + 0.35 * rev / np.abs(rev).max() * np.abs(musica).max()
+musica /= np.abs(musica).max()
+
+# --- voz
+raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(AQUI / "out/voz.wav"), "-f", "s16le", "-ac", "1", "-ar", str(SR), "-"], capture_output=True, check=True).stdout
+voz = np.frombuffer(raw, np.int16).astype(np.float64) / 32768; voz = np.pad(voz, (0, max(0, N - len(voz))))[:N]
+voz = voz / np.abs(voz).max() * 0.9
+env = np.convolve(np.abs(voz), np.ones(int(0.25 * SR)) / int(0.25 * SR), "same"); env = np.clip(env / 0.08, 0, 1)
+ganancia = np.full(N, 0.15); i0, i1 = int(T_TENSO * SR), int(T_PORQUE * SR); ganancia[i0:i1] = 0.2      # la música va baja, debajo de la voz
+musica *= (ganancia * (1 - 0.35 * env))[:, None]
+f = int(1.2 * SR); musica[-f:] *= np.linspace(1, 0, f)[:, None]
+
+# --- efectos
+fx = np.zeros((N, 2))
+def whoosh(dur=0.32):
+    n = int(dur * SR); x = rng.standard_normal(n); t = np.arange(n) / n
+    X = np.fft.rfft(x); fr = np.fft.rfftfreq(n, 1 / SR); x = np.fft.irfft(X / (1 + (fr / 2600) ** 2) / (1 + (300 / np.maximum(fr, 1)) ** 2), n)
+    return x / np.abs(x).max() * np.sin(np.pi * t) ** 2
+def pop():
+    t = np.arange(int(0.09 * SR)) / SR; return np.sin(2 * np.pi * (520 * t + 3800 * t * t)) * np.exp(-t / 0.022)
+def ding():
+    t = np.arange(int(1.6 * SR)) / SR
+    return sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t / d) for f, a, d in ((1568, 1, .5), (3136, .4, .3), (2349, .35, .4), (4704, .15, .2)))
+ESC = [3, 4, 5, 7, 9, 11, 15, 16, 18, 20, 22, 24, 25, 27, 30]
+cortes = [INI(i) - 0.07 for i in ESC] + [INI(1) - 0.06, INI(8) - 0.06, INI(13) - 0.06, INI(29) - 0.06]
+for k, c in enumerate(sorted(cortes)): poner(fx, whoosh(), c - 0.14, 0.16, pan=0.5 if k % 2 else -0.5)
+e = lambda i: INI(i) - 0.07
+pops = [0.95, e(3) + .18, INI(5) + .1, INI(5) + .85, INI(6) + .05, INI(6) + .4, INI(8) + .55, INI(9) + .95, INI(10) + .2, INI(12) + .6, INI(13) + .2, INI(14) + .1,
+        e(15) + .12, INI(17) + .35, e(18) + .15, INI(19) + .1, e(20) + .15, INI(21) + .05, INI(23) + .44, e(24) + .15, INI(26) + .35, INI(28) + .55, INI(29) + .2, INI(30) - .05, INI(31) + .15]
+for p_ in pops: poner(fx, pop(), p_, 0.22)
+poner(fx, ding(), T_CTA - 0.03, 0.2); poner(fx, ding(), INI(15) + 0.08, 0.2)      # ding en los dos CTA
+
+mezcla = musica + fx + voz[:, None]
+mezcla /= max(1.0, np.abs(mezcla).max() / 0.97)
+with wave.open(str(AQUI / "out/mezcla.wav"), "wb") as w:
+    w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mezcla * 32767).astype(np.int16).tobytes())
+print("mezcla", round(DUR, 2), "s · música RMS dB", round(20 * np.log10(np.sqrt((musica ** 2).mean())), 1), "· voz RMS dB", round(20 * np.log10(np.sqrt((voz ** 2).mean())), 1))
