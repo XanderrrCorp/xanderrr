@@ -295,6 +295,7 @@ const TROZOS = (() => {
   return out;
 })();
 function subtitulo(t) {
+  if (t > T.lineas.at(-1).fin + 0.35) return;                       // el final queda limpio, igual que el primer cuadro (loop)
   const c = TROZOS.find(c => t >= c.ini - 0.03 && t < c.fin - 0.03); if (!c) return;
   const TAM = 84; ui.font = `800 ${TAM}px Poppins`; ui.letterSpacing = '1px';
   const esp = ui.measureText(' ').width, txt = c.ps.map(p => p.txt.toUpperCase()), ws = txt.map(s => ui.measureText(s).width), ancho = ws.reduce((a, b) => a + b, 0) + esp * (txt.length - 1);
