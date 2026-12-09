@@ -1,0 +1,219 @@
+// ---------- paleta y piezas planas ----------
+const C = { fondo: '#1c2350', fondo2: '#2a3470', pared: '#26306a', piel: '#f2c29b', piel2: '#e2a87f', pelo: '#3a2416', manta: '#5470d8', manta2: '#3f58b8', almohada: '#f4f1ea', madera: '#8a5a3a', madera2: '#6b4229', reloj: '#16161c', rojo: '#ff3b3b', rosa: '#f5a3bf', rosa2: '#e27fa0' };
+const ease = k => 1 - Math.pow(1 - k, 3);
+const sh = (blur = 24, y = 8, c = 'rgba(0,0,0,0.35)') => { ui.shadowColor = c; ui.shadowBlur = blur; ui.shadowOffsetY = y; };
+const nosh = () => { ui.shadowColor = 'transparent'; ui.shadowBlur = 0; ui.shadowOffsetY = 0; };
+function fondo(c1 = C.fondo, c2 = C.fondo2, rejilla = false) {
+  const g = ui.createLinearGradient(0, 0, 0, H); g.addColorStop(0, c1); g.addColorStop(1, c2); ui.fillStyle = g; ui.fillRect(-W, -H, W * 3, H * 3);
+  if (rejilla) { ui.strokeStyle = 'rgba(255,255,255,0.05)'; ui.lineWidth = 2; for (let x = -W; x < W * 2; x += 72) { ui.beginPath(); ui.moveTo(x, -H); ui.lineTo(x, H * 2); ui.stroke(); } for (let y = -H; y < H * 2; y += 72) { ui.beginPath(); ui.moveTo(-W, y); ui.lineTo(W * 2, y); ui.stroke(); } }
+}
+function estrellas(t, n = 40, sem = 3) { const r = azar(sem); for (let i = 0; i < n; i++) { const x = r() * W, y = r() * H * 0.6, s = 1.5 + r() * 2.5; ui.fillStyle = `rgba(255,255,255,${0.25 + 0.35 * (0.5 + 0.5 * Math.sin(t * 2 + i))})`; ui.beginPath(); ui.arc(x, y, s, 0, 7); ui.fill(); } }
+function ventana(x, y, w, h, t) {
+  ui.save(); sh(20, 6); rect(x - 14, y - 14, w + 28, h + 28, 16); ui.fillStyle = '#4a5596'; ui.fill(); nosh();
+  rect(x, y, w, h, 8); ui.fillStyle = '#121838'; ui.fill(); ui.clip(); const r = azar(8); for (let i = 0; i < 14; i++) { ui.fillStyle = 'rgba(255,255,255,0.6)'; ui.beginPath(); ui.arc(x + r() * w, y + r() * h, 2 + r() * 2, 0, 7); ui.fill(); }
+  ui.fillStyle = '#fff6d6'; ui.shadowColor = '#fff6d6'; ui.shadowBlur = 40; ui.beginPath(); ui.arc(x + w * 0.7, y + h * 0.32, Math.min(w, h) * 0.16, 0, 7); ui.fill(); ui.restore();
+  ui.fillStyle = '#4a5596'; ui.fillRect(x + w / 2 - 6, y, 12, h); ui.fillRect(x, y + h / 2 - 6, w, 12);
+}
+function zzz(t, x, y, s = 1) { for (let i = 0; i < 3; i++) { const u = (t * 0.6 + i / 3) % 1; ui.save(); ui.globalAlpha = Math.sin(u * PI); ui.font = `800 ${(40 + u * 34) * s}px Poppins`; ui.fillStyle = '#e9f3ff'; ui.textAlign = 'center'; ui.fillText('Z', x + (20 + u * 70) * s, y - u * 170 * s); ui.restore(); } }
+// cabeza de frente: ojos 'cerrados' | 'abiertos' | 'sorpresa' ; boca 'feliz' | 'o' | 'recta' | 'dormido'
+function cabeza(x, y, s, { ojos = 'cerrados', boca = 'dormido', pelo = C.pelo, piel = C.piel, t = 0 } = {}) {
+  ui.save(); ui.translate(x, y); ui.scale(s, s);
+  ui.fillStyle = piel; [-1, 1].forEach(k => { ui.beginPath(); ui.arc(k * 92, 8, 22, 0, 7); ui.fill(); });
+  ui.beginPath(); ui.arc(0, 0, 95, 0, 7); ui.fill();
+  ui.fillStyle = pelo; ui.beginPath(); ui.arc(0, -8, 98, PI * 1.05, PI * 1.95); ui.quadraticCurveTo(40, -70, -10, -62); ui.quadraticCurveTo(-60, -58, -94, -26); ui.fill();
+  ui.fillStyle = 'rgba(255,120,120,0.35)'; [-1, 1].forEach(k => { ui.beginPath(); ui.ellipse(k * 52, 34, 18, 11, 0, 0, 7); ui.fill(); });
+  ui.strokeStyle = '#2a1a14'; ui.lineWidth = 7; ui.lineCap = 'round';
+  [-1, 1].forEach(k => { const ex = k * 36, ey = 6;
+    if (ojos === 'cerrados') { ui.beginPath(); ui.arc(ex, ey - 4, 15, 0.15 * PI, 0.85 * PI); ui.stroke(); }
+    else { const r = ojos === 'sorpresa' ? 22 : 17; ui.fillStyle = '#ffffff'; ui.beginPath(); ui.arc(ex, ey, r, 0, 7); ui.fill(); ui.fillStyle = '#1d1b24'; ui.beginPath(); ui.arc(ex, ey + 1, r * 0.55, 0, 7); ui.fill(); ui.fillStyle = '#fff'; ui.beginPath(); ui.arc(ex + 4, ey - 4, 3.5, 0, 7); ui.fill();
+      if (ojos === 'sorpresa') { ui.beginPath(); ui.moveTo(ex - 16, ey - 34); ui.lineTo(ex + 14, ey - 38); ui.stroke(); } } });
+  ui.fillStyle = C.piel2; ui.beginPath(); ui.ellipse(0, 26, 10, 8, 0, 0, 7); ui.fill();
+  ui.strokeStyle = '#7a2e2e'; ui.fillStyle = '#7a2e2e';
+  if (boca === 'o') { ui.beginPath(); ui.ellipse(0, 58, 12, 16, 0, 0, 7); ui.fill(); }
+  else if (boca === 'feliz') { ui.beginPath(); ui.arc(0, 44, 22, 0.15 * PI, 0.85 * PI); ui.stroke(); }
+  else if (boca === 'recta') { ui.beginPath(); ui.moveTo(-16, 58); ui.lineTo(16, 58); ui.stroke(); }
+  else { ui.beginPath(); ui.ellipse(0, 56, 7, 5 + 2 * Math.sin(t * 2.2), 0, 0, 7); ui.fill(); }
+  ui.restore();
+}
+// cama vista desde los pies, la cabeza en la almohada; origen = centro de la cabeza
+function cama(x, y, s, { ojos = 'cerrados', boca = 'dormido', manta = C.manta, manta2 = C.manta2, sentado = 0, t = 0, camisa = '#ff8a4a', pelo = C.pelo } = {}) {
+  ui.save(); ui.translate(x, y); ui.scale(s, s);
+  sh(30, 10); rect(-330, -170, 660, 210, 40); ui.fillStyle = C.madera; ui.fill(); nosh(); rect(-300, -145, 600, 30, 15); ui.fillStyle = C.madera2; ui.fill();
+  ui.fillStyle = C.almohada; ui.beginPath(); ui.ellipse(0, 40, 230, 78, 0, 0, 7); ui.fill(); ui.fillStyle = 'rgba(0,0,0,0.06)'; ui.beginPath(); ui.ellipse(0, 70, 200, 40, 0, 0, 7); ui.fill();
+  const resp = Math.sin(t * 2.2) * 4 * (1 - sentado), hy = -sentado * 150;
+  if (sentado > 0) { rect(-120, hy + 70, 240, 260, 90); ui.fillStyle = camisa; ui.fill(); }
+  cabeza(0, hy, 1, { ojos, boca, t, pelo });
+  sh(26, -6, 'rgba(0,0,0,0.25)'); rect(-340, 100 + resp + sentado * 120, 680, 680, 50); ui.fillStyle = manta; ui.fill(); nosh();
+  rect(-340, 100 + resp + sentado * 120, 680, 70, 34); ui.fillStyle = '#e9ecff'; ui.fill();
+  ui.strokeStyle = manta2; ui.lineWidth = 8; ui.lineCap = 'round'; [[-180, 260], [40, 340], [200, 250], [-60, 480]].forEach(([a, b]) => { ui.beginPath(); ui.moveTo(a, b + sentado * 120); ui.quadraticCurveTo(a + 40, b + 40 + sentado * 120, a + 20, b + 120 + sentado * 120); ui.stroke(); });
+  ui.restore();
+}
+// despertador digital
+function reloj(x, y, s, txt, { suena = 0, t = 0 } = {}) {
+  const sx = suena ? Math.sin(t * 60) * 6 * suena : 0; ui.save(); ui.translate(x + sx, y); ui.rotate(suena ? Math.sin(t * 47) * 0.04 * suena : 0); ui.scale(s, s);
+  sh(30, 12); rect(-150, -75, 300, 150, 26); ui.fillStyle = C.reloj; ui.fill(); nosh(); rect(-128, -54, 256, 108, 14); ui.fillStyle = '#0a0a0e'; ui.fill();
+  ui.font = '800 92px Poppins'; ui.textAlign = 'center'; ui.textBaseline = 'middle'; ui.fillStyle = 'rgba(255,59,59,0.12)'; ui.fillText('88:88', 0, 6);
+  const on = !suena || Math.sin(t * 18) > -0.3; if (on) { ui.fillStyle = C.rojo; ui.shadowColor = C.rojo; ui.shadowBlur = 26; ui.fillText(txt, 0, 6); }
+  ui.restore();
+  if (suena) { ui.save(); ui.strokeStyle = AMA; ui.lineWidth = 9; ui.lineCap = 'round'; for (let i = 0; i < 3; i++) { const u = ((t * 2.2) + i / 3) % 1; ui.globalAlpha = (1 - u) * suena;
+    [-1, 1].forEach(k => { ui.beginPath(); ui.arc(x, y, (170 + u * 120) * s, k > 0 ? -0.5 : PI - 0.5, k > 0 ? 0.5 : PI + 0.5); ui.stroke(); }); } ui.restore(); }
+}
+function mesita(x, y, s) { ui.save(); ui.translate(x, y); ui.scale(s, s); sh(24, 8); rect(-130, 0, 260, 420, 18); ui.fillStyle = C.madera; ui.fill(); nosh(); rect(-110, 40, 220, 120, 12); ui.fillStyle = C.madera2; ui.fill(); ui.fillStyle = '#e8c070'; ui.beginPath(); ui.arc(0, 100, 10, 0, 7); ui.fill(); ui.restore(); }
+// el dormitorio completo (coordenadas de mundo 1080x1920)
+function dormitorio(t, o = {}) {
+  fondo('#1f2758', '#2c3672'); estrellas(t, 0); ui.fillStyle = '#232c62'; ui.fillRect(-W, 1500, W * 3, H); ventana(150, 330, 330, 380, t);
+  ui.fillStyle = '#e8b04a'; ui.globalAlpha = 0.08; ui.beginPath(); ui.arc(900, 1000, 420, 0, 7); ui.fill(); ui.globalAlpha = 1;
+  cama(430, 960, 1, { t, ...o }); mesita(900, 1080, 1); reloj(900, 1000, 0.8, o.hora || '06:59', { suena: o.suena || 0, t });
+}
+function camara(cx, cy, z) { ui.setTransform(z, 0, 0, z, W / 2 - cx * z, H / 2 - cy * z); }
+const sinCam = () => ui.setTransform(1, 0, 0, 1, 0, 0);
+const P0 = [620, 1000, 1.35];                                   // toma del primer y último cuadro
+// persona de pie (para los CTA)
+function deP(x, y, s, t, { saluda = 0, celebra = 0, boca = 'feliz', camisa = '#ff8a4a' } = {}) {
+  ui.save(); ui.translate(x, y + (celebra ? -Math.abs(Math.sin(t * 7)) * 30 : 0)); ui.scale(s, s); ui.lineCap = 'round';
+  ui.strokeStyle = '#2c3654'; ui.lineWidth = 46; [-1, 1].forEach(k => { ui.beginPath(); ui.moveTo(k * 40, 180); ui.lineTo(k * 46, 400); ui.stroke(); });
+  ui.fillStyle = '#2a2220'; [-1, 1].forEach(k => { ui.beginPath(); ui.ellipse(k * 52, 410, 40, 20, 0, 0, 7); ui.fill(); });
+  ui.strokeStyle = camisa; ui.lineWidth = 40;
+  const brazo = (k, ang) => { ui.save(); ui.translate(k * 92, -20); ui.rotate(ang); ui.beginPath(); ui.moveTo(0, 0); ui.lineTo(0, 190); ui.stroke(); ui.fillStyle = C.piel; ui.beginPath(); ui.arc(0, 205, 24, 0, 7); ui.fill(); ui.restore(); };
+  const a1 = celebra ? 2.7 + Math.sin(t * 9) * 0.15 : 0.15, a2 = celebra ? -2.7 - Math.sin(t * 9 + 1) * 0.15 : saluda ? -2.5 - Math.sin(t * 11) * 0.3 : -0.15;
+  brazo(-1, a1); brazo(1, a2); sh(20, 6); rect(-105, -60, 210, 260, 90); ui.fillStyle = camisa; ui.fill(); nosh();
+  cabeza(0, -150, 1, { ojos: 'abiertos', boca, t }); ui.restore();
+}
+function globo2D(t, t0, texto, x, y, { hasta = 1e9, tam = 60, color = '#2a2438', abajo = true } = {}) {
+  if (t < t0 || t > hasta) return; const k = prog(t, t0, t0 + 0.25), esc = lerp(0.5, 1, rebote(k)); ui.font = `800 ${tam}px Poppins`; const w = ui.measureText(texto).width + 70, h = tam * 1.6;
+  ui.save(); ui.translate(x, y); ui.scale(esc, esc); ui.globalAlpha = clamp(k * 3); sh(24, 8); ui.fillStyle = '#ffffff'; rect(-w / 2, -h / 2, w, h, h / 2.4); ui.fill();
+  ui.beginPath(); if (abajo) { ui.moveTo(-18, h / 2 - 4); ui.lineTo(0, h / 2 + 26); ui.lineTo(18, h / 2 - 4); } ui.fill(); nosh(); ui.fillStyle = color; ui.textAlign = 'center'; ui.textBaseline = 'middle'; ui.fillText(texto, 0, 4); ui.restore();
+}
+function etiqueta(t, t0, txt, x, y, { color = AMA, tam = 46, fondoC = 'rgba(18,18,40,0.92)' } = {}) {
+  if (t < t0) return; const k = prog(t, t0, t0 + 0.25), e = lerp(0.5, 1, rebote(k)); ui.font = `800 ${tam}px Poppins`; const w = ui.measureText(txt).width + 50, h = tam * 1.5;
+  ui.save(); ui.translate(x, y); ui.scale(e, e); ui.globalAlpha = clamp(k * 3); sh(16, 6); rect(-w / 2, -h / 2, w, h, 18); ui.fillStyle = fondoC; ui.fill(); nosh(); ui.lineWidth = 4; ui.strokeStyle = color; ui.stroke();
+  ui.fillStyle = color; ui.textAlign = 'center'; ui.textBaseline = 'middle'; ui.fillText(txt, 0, 3); ui.restore();
+}
+// laboratorio: tres camas en fila, con monitor y bolsa de sangre
+const CAMAS = [[200, 980], [540, 980], [880, 980]];
+function laboratorio(t, { sangre = 0, ojos = ['cerrados', 'cerrados', 'cerrados'], boca = ['dormido', 'dormido', 'dormido'], s = 0.42 } = {}) {
+  fondo('#1a2150', '#26306a', true);
+  CAMAS.forEach(([x, y], i) => {
+    // monitor
+    ui.save(); ui.translate(x, y - 300); sh(16, 6); rect(-90, -60, 180, 120, 14); ui.fillStyle = '#121a3a'; ui.fill(); nosh(); ui.strokeStyle = '#5ce38a'; ui.lineWidth = 5; ui.beginPath();
+    for (let k = 0; k <= 140; k += 4) { const u = (k / 140 + t * 0.5 + i * 0.3) % 1, yy = Math.abs(u - 0.5) < 0.04 ? -30 * Math.sin((u - 0.46) / 0.08 * PI) : 0; k ? ui.lineTo(-70 + k, yy) : ui.moveTo(-70, yy); } ui.stroke(); ui.restore();
+    ui.strokeStyle = 'rgba(200,210,255,0.5)'; ui.lineWidth = 3; ui.beginPath(); ui.moveTo(x, y - 240); ui.lineTo(x, y - 150); ui.stroke();
+    cama(x, y, s, { ojos: ojos[i], boca: boca[i], t: t + i, camisa: '#ff8a4a' });
+    if (sangre > 0) { // tubo de sangre de la manta a la bolsa
+      const bx = x + 120, by = y + 380; ui.save(); ui.globalAlpha = sangre; rect(bx - 26, by, 52, 80, 12); ui.fillStyle = 'rgba(220,40,60,0.85)'; ui.fill(); ui.strokeStyle = '#ffffff'; ui.lineWidth = 3; ui.stroke();
+      ui.strokeStyle = '#d8283c'; ui.lineWidth = 6; ui.beginPath(); ui.moveTo(x + 60, y + 150); ui.quadraticCurveTo(x + 140, y + 200, bx, by); ui.stroke();
+      for (let k = 0; k < 3; k++) { const u = ((t * 0.9 + k / 3 + i * 0.2) % 1); ui.fillStyle = '#ff5a6a'; ui.beginPath(); ui.arc(lerp(x + 60, bx, u), lerp(y + 150, by, u) + Math.sin(u * PI) * 30, 6, 0, 7); ui.fill(); }
+      ui.restore(); }
+  });
+}
+// edificio de noche: ventanas con gente durmiendo y despertadores
+function edificio(t, despiertos) {
+  fondo('#141a40', '#232c62'); estrellas(t, 50, 5); sh(30, 10); rect(120, 260, 840, 1500, 26); ui.fillStyle = '#2f3a78'; ui.fill(); nosh();
+  for (let f = 0; f < 4; f++) for (let c = 0; c < 3; c++) { const i = f * 3 + c, x = 250 + c * 290, y = 430 + f * 330;
+    ui.save(); rect(x - 120, y - 120, 240, 250, 14); ui.fillStyle = '#121838'; ui.fill(); ui.clip(); const des = i < despiertos;
+    ui.fillStyle = des ? 'rgba(255,214,120,0.25)' : 'rgba(0,0,0,0)'; ui.fillRect(x - 120, y - 120, 240, 250); cama(x - 10, y - 20, 0.28, { ojos: des ? 'sorpresa' : 'cerrados', boca: des ? 'o' : 'dormido', t: t + i });
+    reloj(x + 78, y - 70, 0.26, '06:59'); ui.restore(); }
+}
+// gráfica de la hormona
+const GX0 = 150, GX1 = 960, GY0 = 1120, GY1 = 560;
+const hx = h => lerp(GX0, GX1, (h - 3) / 3), hy = v => lerp(GY0, GY1, v);
+const curvaSabian = h => h < 4.95 ? 0.12 + 0.03 * Math.sin(h * 5) : 0.12 + 0.75 * Math.pow((h - 4.95) / 1.05, 1.6) + 0.03 * Math.sin(h * 5);
+const curvaSorpresa = h => 0.1 + 0.03 * Math.sin(h * 4 + 1);
+function grafica(t, { dibujo = 1, sorpresa = 0, corchete = 0 } = {}) {
+  ui.save(); sh(30, 10); rect(80, 440, 920, 800, 34); ui.fillStyle = 'rgba(14,18,44,0.94)'; ui.fill(); nosh();
+  ui.font = '800 32px Poppins'; ui.fillStyle = 'rgba(255,255,255,0.7)'; ui.textAlign = 'left'; ui.letterSpacing = '3px'; ui.fillText('HORMONA EN LA SANGRE', GX0, 510); ui.letterSpacing = '0px';
+  ui.strokeStyle = 'rgba(255,255,255,0.35)'; ui.lineWidth = 4; ui.beginPath(); ui.moveTo(GX0, GY1 - 20); ui.lineTo(GX0, GY0); ui.lineTo(GX1, GY0); ui.stroke();
+  ui.font = '700 34px Poppins'; ui.textAlign = 'center'; ui.fillStyle = 'rgba(255,255,255,0.75)'; [3, 4, 5, 6].forEach(h => ui.fillText(h + ':00', hx(h), GY0 + 52));
+  const traza = (f, hasta, col, ancho) => { ui.strokeStyle = col; ui.lineWidth = ancho; ui.lineJoin = 'round'; ui.lineCap = 'round'; ui.shadowColor = col; ui.shadowBlur = 16; ui.beginPath(); for (let h = 3; h <= hasta; h += 0.02) { h === 3 ? ui.moveTo(hx(h), hy(f(h))) : ui.lineTo(hx(h), hy(f(h))); } ui.stroke(); ui.shadowBlur = 0; };
+  if (sorpresa > 0) { traza(curvaSorpresa, 3 + 3 * sorpresa, '#b8c0e8', 8); if (sorpresa >= 1) { ui.fillStyle = '#b8c0e8'; ui.font = '800 34px Poppins'; ui.textAlign = 'right'; ui.fillText('SORPRESA', GX1, hy(0.1) - 26); } }
+  if (dibujo > 0) { const hasta = 3 + 3 * dibujo; traza(curvaSabian, hasta, AMA, 10); ui.fillStyle = AMA; ui.beginPath(); ui.arc(hx(hasta), hy(curvaSabian(hasta)), 14, 0, 7); ui.fill();
+    if (dibujo >= 1) { ui.font = '800 36px Poppins'; ui.textAlign = 'right'; ui.fillText('SABÍAN LAS 6', GX1 - 30, hy(0.95) + 10); } }
+  if (corchete > 0) { ui.globalAlpha = corchete; ui.strokeStyle = AMA; ui.lineWidth = 6; const y = GY0 + 100; ui.beginPath(); ui.moveTo(hx(5), y - 16); ui.lineTo(hx(5), y); ui.lineTo(hx(6), y); ui.lineTo(hx(6), y - 16); ui.stroke();
+    ui.font = '800 38px Poppins'; ui.textAlign = 'center'; ui.fillStyle = AMA; ui.fillText('1 HORA ANTES', hx(5.5), y + 50); ui.setLineDash([10, 12]); ui.lineWidth = 3; ui.beginPath(); ui.moveTo(hx(5), GY1); ui.lineTo(hx(5), GY0); ui.stroke(); ui.setLineDash([]); }
+  ui.restore();
+}
+// cerebro plano con cara
+function cerebro(x, y, s, { ojos = 'abiertos', boca = 'feliz', t = 0, brillo = 0 } = {}) {
+  ui.save(); ui.translate(x, y); ui.scale(s, s); if (brillo) { ui.shadowColor = AMA; ui.shadowBlur = 60 * brillo; }
+  ui.fillStyle = C.rosa; const r = azar(21); ui.beginPath(); ui.ellipse(0, 0, 250, 190, 0, 0, 7); ui.fill();
+  for (let i = 0; i < 16; i++) { const a = i / 16 * PI * 2; ui.beginPath(); ui.arc(Math.cos(a) * 205, Math.sin(a) * 150 - 10, 70 + r() * 20, 0, 7); ui.fill(); } nosh();
+  ui.strokeStyle = C.rosa2; ui.lineWidth = 10; ui.lineCap = 'round'; ui.beginPath(); ui.moveTo(0, -190); ui.quadraticCurveTo(-30, -60, 0, 40); ui.stroke();
+  [[-150, -80, -60, -120], [120, -100, 190, -40], [-180, 40, -100, 90], [150, 60, 80, 120]].forEach(([a, b, c, d]) => { ui.beginPath(); ui.moveTo(a, b); ui.quadraticCurveTo((a + c) / 2 + 30, (b + d) / 2 - 30, c, d); ui.stroke(); });
+  ui.translate(0, 40); ui.scale(1.1, 1.1); ui.strokeStyle = '#2a1a14'; ui.lineWidth = 8;
+  [-1, 1].forEach(k => { const ex = k * 60; if (ojos === 'cerrados') { ui.beginPath(); ui.arc(ex, 0, 18, 0.15 * PI, 0.85 * PI); ui.stroke(); } else { ui.fillStyle = '#fff'; ui.beginPath(); ui.arc(ex, 0, 24, 0, 7); ui.fill(); ui.fillStyle = '#1d1b24'; ui.beginPath(); ui.arc(ex, 2, 13, 0, 7); ui.fill(); } });
+  ui.strokeStyle = '#7a2e2e'; if (boca === 'o') { ui.fillStyle = '#7a2e2e'; ui.beginPath(); ui.ellipse(0, 60, 14, 18, 0, 0, 7); ui.fill(); } else { ui.beginPath(); ui.arc(0, 36, 30, 0.15 * PI, 0.85 * PI); ui.stroke(); }
+  ui.restore();
+}
+function relojA(x, y, r, h, m, a = 1) { ui.save(); ui.globalAlpha = a; ui.translate(x, y); sh(24, 8); ui.fillStyle = '#fff8e8'; ui.beginPath(); ui.arc(0, 0, r, 0, 7); ui.fill(); nosh(); ui.lineWidth = r * 0.08; ui.strokeStyle = AMA; ui.stroke();
+  ui.fillStyle = '#2a2438'; for (let i = 0; i < 12; i++) { const an = i / 12 * PI * 2; ui.beginPath(); ui.arc(Math.sin(an) * r * 0.8, -Math.cos(an) * r * 0.8, r * 0.04, 0, 7); ui.fill(); }
+  ui.lineCap = 'round'; ui.strokeStyle = '#2a2438'; ui.lineWidth = r * 0.07; ui.beginPath(); ui.moveTo(0, 0); ui.lineTo(Math.sin(h) * r * 0.48, -Math.cos(h) * r * 0.48); ui.stroke();
+  ui.strokeStyle = ROJO; ui.lineWidth = r * 0.045; ui.beginPath(); ui.moveTo(0, 0); ui.lineTo(Math.sin(m) * r * 0.72, -Math.cos(m) * r * 0.72); ui.stroke(); ui.fillStyle = '#2a2438'; ui.beginPath(); ui.arc(0, 0, r * 0.07, 0, 7); ui.fill(); ui.restore(); }
+function chip(t, t0, txt, x, y, col = VERDE) { if (t < t0) return; const k = prog(t, t0, t0 + 0.3), e = lerp(0.5, 1, rebote(k)); ui.font = '800 50px Poppins'; const w = ui.measureText(txt).width + 110;
+  ui.save(); ui.translate(x, y); ui.scale(e, e); ui.globalAlpha = clamp(k * 3); sh(20, 6); rect(-w / 2, -45, w, 90, 45); ui.fillStyle = 'rgba(18,18,40,0.92)'; ui.fill(); nosh();
+  ui.fillStyle = col; ui.shadowColor = col; ui.shadowBlur = 20 * (0.6 + 0.4 * Math.sin(t * 6)); ui.beginPath(); ui.arc(-w / 2 + 48, 0, 18, 0, 7); ui.fill(); nosh(); ui.fillStyle = '#fff'; ui.textAlign = 'left'; ui.textBaseline = 'middle'; ui.fillText(txt, -w / 2 + 82, 3); ui.restore(); }
+function telefono(t, t0, x, y) { if (t < t0) return; const k = prog(t, t0, t0 + 0.3), e = lerp(0.5, 1, rebote(k)); ui.save(); ui.translate(x, y); ui.rotate(-0.08); ui.scale(e, e); ui.globalAlpha = clamp(k * 3);
+  sh(30, 12); rect(-150, -280, 300, 560, 44); ui.fillStyle = '#15151c'; ui.fill(); nosh(); rect(-130, -250, 260, 500, 30); ui.fillStyle = '#26306a'; ui.fill();
+  ui.font = '800 74px Poppins'; ui.fillStyle = '#fff'; ui.textAlign = 'center'; ui.fillText('07:00', 0, -120); ui.font = '700 30px Poppins'; ui.fillStyle = 'rgba(255,255,255,0.7)'; ui.fillText('ALARMA', 0, -70);
+  rect(-100, 120, 200, 70, 35); ui.fillStyle = ROJO; ui.fill(); ui.font = '800 32px Poppins'; ui.fillStyle = '#fff'; ui.fillText('POSPONER', 0, 167); ui.restore(); }
+
+// ---------- escenas ----------
+const fadeIn = (t, t0, d = 0.35) => clamp((t - t0) / d);
+const ESCENAS = [
+  { desde: 0, nombre: '1 · Hook: 6:59', dibuja(t, a) { const k = suave(prog(t, 0, a.fin)); camara(lerp(P0[0], 640, k), lerp(P0[1], 1000, k), lerp(P0[2], 1.5, k));
+      dormitorio(t, {}); zzz(t, 470, 870, 0.9); sinCam(); pildora(t, 0.35, [['¿UN MINUTO', BLANCO, 66], ['ANTES?', AMA, 66]], { cy: 380 }); } },
+  { desde: 1, nombre: '2 · Abres los ojos', dibuja(t, a) { const k = suave(prog(t, a.ini, a.fin)), abre = t > L(1).ini + 0.45; camara(lerp(640, 720, k), 1000, lerp(1.5, 1.7, k));
+      dormitorio(t, { ojos: abre ? 'sorpresa' : 'cerrados', boca: abre ? 'o' : 'dormido' }); sinCam(); if (abre) contador(t, L(1).ini + 1.0, { a: '6:59', etiqueta: 'UN MINUTO ANTES', color: ROJO, cy: 400 }); } },
+  { desde: 2, nombre: '3 · 7:00 suena', dibuja(t, a) { const k = suave(prog(t, a.ini, a.fin)), suena = t > L(2).ini + 1.0 ? 1 : 0; camara(lerp(700, 660, k), 1000, lerp(1.6, 1.4, k));
+      dormitorio(t, { ojos: 'abiertos', boca: suena ? 'recta' : 'feliz', hora: suena ? '07:00' : '06:59', suena }); sinCam(); if (suena) pildora(t, L(2).ini + 1.05, [['¡RIIING!', ROJO, 100]], { cy: 400 }); } },
+  { desde: 3, nombre: '4 · Muchísima gente', dibuja(t, a) { const k = ease(prog(t, a.ini, a.ini + 0.8)); camara(540, 960, lerp(1.5, 1, k)); edificio(t, Math.floor(clamp((t - L(3).ini - 1.2) / 1.2) * 12)); sinCam();
+      pildora(t, L(3).ini + 0.15, [['NO ES', BLANCO, 70], ['CASUALIDAD', AMA, 70]], { cy: 170, hasta: L(3).ini + 1.25 }); pildora(t, L(3).ini + 1.3, [['MUCHÍSIMA', BLANCO, 70], ['GENTE', AMA, 70]], { cy: 170 }); } },
+  { desde: 4, nombre: '5 · 1999, Alemania · laboratorio', dibuja(t, a) { const k = suave(prog(t, a.ini, L(6).ini)); camara(540, 1000, lerp(1.08, 1, k)); laboratorio(t, {}); CAMAS.forEach(([x, y], i) => zzz(t + i, x + 30, y - 40, 0.5)); sinCam();
+      contador(t, L(4).ini + 0.2, { a: '1999', etiqueta: 'ALEMANIA', color: AMA, cy: 400, hasta: L(5).ini - 0.05 });
+      pildora(t, L(5).ini + 0.1, [['UNIVERSIDAD DE', BLANCO, 56], ['LÜBECK', AMA, 56]], { cy: 400 }); pildora(t, L(5).ini + 1.6, [['VOLUNTARIOS', BLANCO, 52], ['DURMIENDO', AMA, 52]], { cy: 1300 }); } },
+  { desde: 6, nombre: '6 · Sangre mientras duermen', dibuja(t, a) { const k = suave(prog(t, a.ini, a.fin)); camara(lerp(540, 620, k), lerp(1000, 1150, k), lerp(1, 1.35, k)); laboratorio(t, { sangre: fadeIn(t, L(6).ini + 0.2, 0.6) }); sinCam();
+      pildora(t, L(6).ini + 0.3, [['SANGRE', ROJO, 66], ['MIENTRAS DORMÍAN', BLANCO, 56]], { cy: 400 }); } },
+  { desde: 7, nombre: '7 · A las 6 · a las 9 · sorpresa', dibuja(t, a) { const sor = t > L(9).ini + 2.2; camara(540, 1000, 1); laboratorio(t, { sangre: 1, ojos: ['cerrados', 'cerrados', sor ? 'sorpresa' : 'cerrados'], boca: ['dormido', 'dormido', sor ? 'o' : 'dormido'] }); sinCam();
+      etiqueta(t, L(7).ini + 1.4, '6:00', 200, 640, { tam: 56 }); etiqueta(t, L(7).ini + 1.6, '6:00', 540, 640, { tam: 56 }); etiqueta(t, L(8).ini + 0.6, '9:00', 880, 640, { tam: 56, color: '#9fd7ff' });
+      if (t > L(9).ini + 1.6) { etiqueta(t, L(9).ini + 1.6, '9:00 → 6:00', 880, 540, { tam: 40, color: ROJO }); reloj(880, 760, 0.45, '06:00', { suena: sor ? 1 : 0, t }); }
+      if (sor) pildora(t, L(9).ini + 2.3, [['¡SORPRESA!', ROJO, 90]], { cy: 400 });
+      else pildora(t, L(7).ini + 0.1, [['DOS', BLANCO, 66], ['GRUPOS', AMA, 66]], { cy: 400 }); } },
+  { desde: 10, nombre: '8 · CTA sígueme', dibuja(t, a) { fondo('#1f2758', '#2c3672'); estrellas(t, 30, 9); deP(540, 980, 1.25, t, { saluda: 1, boca: t < L(10).fin - 0.2 && Math.sin(t * 15) > 0 ? 'o' : 'feliz' });
+      pildora(t, L(10).ini + 0.05, [['SÍGUEME', AMA, 110]], { cy: 380 }); pildora(t, L(10).ini + 1.7, [['AHORA VIENE', BLANCO, 60], ['LO INCREÍBLE', VERDE, 60]], { cy: 1290 }); } },
+  { desde: 11, nombre: '9 · La gráfica: 1 hora antes', dibuja(t, a) { laboratorio(t, { sangre: 1 }); ui.fillStyle = 'rgba(10,12,30,0.55)'; ui.fillRect(0, 0, W, H);
+      const dib = suave(prog(t, L(11).ini + 0.3, L(14).ini + 1.6)), sor = suave(prog(t, L(16).ini + 0.3, L(16).ini + 2.0)), cor = prog(t, L(14).ini + 1.0, L(14).ini + 1.5);
+      grafica(t, { dibujo: dib, sorpresa: sor, corchete: cor });
+      if (t < L(13).ini) pildora(t, L(11).ini + 0.1, [['SABÍAN', BLANCO, 66], ['LAS 6', AMA, 66]], { cy: 300 });
+      else if (t < L(14).ini) pildora(t, L(13).ini + 0.2, [['ACTH:', AMA, 62], ['HORMONA DEL DESPERTAR', BLANCO, 44]], { cy: 300 });
+      else if (t < L(16).ini) { pildora(t, L(14).ini + 0.9, [['1 HORA', AMA, 80], ['ANTES', BLANCO, 80]], { cy: 300 }); if (t > L(15).ini) { cabeza(540, 1660, 0.8, { t }); zzz(t, 560, 1600, 0.8); } }
+      else if (t < L(17).ini) pildora(t, L(16).ini + 0.2, [['POR', BLANCO, 66], ['SORPRESA', '#b8c0e8', 66]], { cy: 300 });
+      else pildora(t, L(17).ini + 0.1, [['NO ESTABA', BLANCO, 66], ['AVISADO', ROJO, 66]], { cy: 300 }); } },
+  { desde: 18, nombre: '10 · Reloj interno', dibuja(t, a) { fondo('#2a1240', '#5a2a6a'); estrellas(t, 30, 11);
+      const dormido = t > L(20).ini + 0.3, rel = rebote(prog(t, L(19).ini + 0.1, L(19).ini + 0.5)), gira = t > L(20).ini ? (t - L(20).ini) * 2.2 : 0;
+      cerebro(540, 900, 1.1, { ojos: dormido ? 'cerrados' : 'abiertos', boca: t < L(19).ini ? 'o' : 'feliz', t, brillo: t > L(21).ini ? 0.6 + 0.4 * Math.sin(t * 6) : 0 });
+      if (dormido) zzz(t, 700, 700, 1);
+      if (t < L(19).ini) { cabeza(190, 1280, 0.6, { ojos: 'abiertos', boca: 'o', t }); globo2D(t, L(18).ini + 1.0, '«MAÑANA, A LAS 6»', 420, 1130, { tam: 52 }); }
+      if (t > L(19).ini + 0.1) { ui.save(); ui.translate(800, 1180); ui.scale(rel, rel); relojA(0, 0, 130, PI + gira / 12, gira); ui.restore(); }
+      if (t < L(19).ini) pildora(t, L(18).ini + 0.2, [['TU CUERPO', BLANCO, 66], ['ESCUCHA', AMA, 66]], { cy: 380 });
+      else if (t < L(21).ini) pildora(t, L(19).ini + 0.2, [['RELOJ', BLANCO, 76], ['INTERNO', AMA, 76]], { cy: 380 });
+      else { pildora(t, L(21).ini + 0.2, [['1 HORA ANTES', AMA, 76]], { cy: 380 }); chip(t, L(21).ini + 1.2, 'HORMONAS ↑', 300, 1660); chip(t, L(21).ini + 1.7, 'ENERGÍA ↑', 780, 1660); } } },
+  { desde: 22, nombre: '11 · Le ganas a la alarma', dibuja(t, a) { const k = suave(prog(t, a.ini, a.fin)), suena = t > L(23).ini + 0.2 ? 1 : 0, sent = suave(prog(t, L(22).ini + 0.3, L(22).ini + 1.0));
+      camara(lerp(600, 640, k), lerp(960, 940, k), lerp(1.35, 1.5, k)); dormitorio(t, { ojos: 'abiertos', boca: 'feliz', sentado: sent, hora: suena ? '07:00' : '06:59', suena: suena * 0.6 }); sinCam();
+      pildora(t, L(22).ini + 0.3, [['LE GANASTE', BLANCO, 66], ['A LA ALARMA', AMA, 66]], { cy: 380, hasta: L(23).ini - 0.05 }); pildora(t, L(23).ini + 0.1, [['YA SABÍA', BLANCO, 74], ['LA HORA', AMA, 74]], { cy: 380 }); } },
+  { desde: 24, nombre: '12 · Día 1', dibuja(t, a) { fondo('#1f2758', '#2c3672'); estrellas(t, 30, 9); deP(540, 1020, 1.2, t, { celebra: 1, boca: 'o' }); contador(t, a.ini + 0.1, { a: 'DÍA 1', etiqueta: 'DENTRO DE TU CUERPO', color: AMA, cy: 430 }); confeti(t, a.ini + 0.15); } },
+  { desde: 25, nombre: '13 · Sígueme y mándaselo', dibuja(t, a) { fondo('#1f2758', '#2c3672'); estrellas(t, 30, 9); deP(330, 1060, 1.0, t, { saluda: 1 }); telefono(t, L(25).ini + 1.4, 770, 1000);
+      pildora(t, L(25).ini + 0.05, [['SÍGUEME', AMA, 110]], { cy: 370 }); pildora(t, L(25).ini + 1.0, [['MÁNDASELO A QUIEN', BLANCO, 46], ['LE GANA AL CELULAR', AMA, 46]], { cy: 1340 }); } },
+  { desde: 26, nombre: '14 · …y vuelve al inicio (loop)', dibuja(t, a) { const k = 1 - suave(prog(t, a.ini, DUR - 0.25)), fase = t - DUR, cierra = t > L(26).ini + 1.6;
+      camara(lerp(P0[0], 580, k), lerp(P0[1], 960, k), lerp(P0[2], 1.2, k)); dormitorio(fase, { ojos: cierra ? 'cerrados' : 'abiertos', boca: cierra ? 'dormido' : 'feliz' }); if (cierra) zzz(fase, 470, 870, 0.9); sinCam(); } },
+];
+ESCENAS.forEach(e => { e.ini = e.desde === 0 ? 0 : Math.round((L(e.desde).ini - 0.07) * 30) / 30; });
+ESCENAS.forEach((e, i) => { e.fin = ESCENAS[i + 1] ? ESCENAS[i + 1].ini : T.dur; });
+window.ESCENAS = ESCENAS.map(e => ({ nombre: e.nombre, ini: e.ini, fin: e.fin }));
+window.cuadro = t => {
+  const e = ESCENAS.findLast(x => t >= x.ini) || ESCENAS[0];
+  sinCam(); ui.clearRect(0, 0, W, H); ui.save(); e.dibuja(t, e); ui.restore(); sinCam();
+  const v = ui.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.35)'); ui.fillStyle = v; ui.fillRect(0, 0, W, H);
+  subtitulo(t);
+  const f = prog(t, e.ini, e.ini + 0.12); if (e.ini > 0 && f < 1) { ui.fillStyle = `rgba(255,255,255,${(1 - f) * 0.3})`; ui.fillRect(0, 0, W, H); }
+};
+await document.fonts.load('800 84px Poppins'); await document.fonts.load('700 66px Poppins');
+window.listo = true;

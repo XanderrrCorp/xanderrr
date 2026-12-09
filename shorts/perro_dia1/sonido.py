@@ -11,8 +11,10 @@ hz = lambda n: 440 * 2 ** ((NOTA[n[:-1]] + 12 * (int(n[-1]) + 1) - 69) / 12)
 INI = lambda i: L[i]["ini"]
 
 def poner(pista, x, t0, g=1.0, pan=0.0):          # circular: lo que sobra al final entra por el inicio
-    i = int(t0 * SR) % N; idx = (i + np.arange(len(x))) % N
-    np.add.at(pista[:, 0], idx, x * g * (1 - max(0, pan))); np.add.at(pista[:, 1], idx, x * g * (1 + min(0, pan)))
+    i = int(t0 * SR) % N; x = x[:N] * g; a = min(len(x), N - i)
+    for c, gc in ((0, 1 - max(0, pan)), (1, 1 + min(0, pan))):
+        pista[i:i + a, c] += x[:a] * gc
+        if a < len(x): pista[:len(x) - a, c] += x[a:] * gc
 def piano(f, dur=2.5):
     t = np.arange(int(dur * SR)) / SR
     x = sum(np.sin(2 * np.pi * f * k * t * (1 + 0.0004 * k * k)) * (0.6 ** (k - 1)) * np.exp(-t * (0.9 + 0.7 * k)) for k in range(1, 7) if f * k < 8000)
@@ -36,7 +38,7 @@ while k < ciclo * 32:
     poner(musica, piano(hz(ac[patron[k % 8]]), 2.2), t, 0.05, pan=(patron[k % 8] - 2) * 0.15)
     if k % 8 == 0:
         poner(musica, piano(hz(ac[0]) / 2, 3.5), t, 0.07)
-        for j, n in enumerate(ac[1:]): poner(musica, cuerda(hz(n), 4 * paso * 8 / CORCHEA * CORCHEA / 4 - 0.5 if False else 3.6), t, 0.012, pan=(j - 1.5) * 0.3)
+        for j, n in enumerate(ac[1:]): poner(musica, cuerda(hz(n), 3.6), t, 0.012, pan=(j - 1.5) * 0.3)
     if k % 4 == 0 and (k // 64) % 2 == 1:           # melodía en ciclos alternos
         poner(musica, piano(hz(MEL[(k // 4) % len(MEL)]), 3.0), t + 0.02, 0.06, pan=-0.15)
     t += paso; k += 1
@@ -50,7 +52,7 @@ musica /= np.abs(musica).max()
 raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(AQUI / "out/voz.wav"), "-f", "s16le", "-ac", "1", "-ar", str(SR), "-"], capture_output=True, check=True).stdout
 voz = np.frombuffer(raw, np.int16).astype(np.float64) / 32768; voz = np.pad(voz, (0, max(0, N - len(voz))))[:N]
 voz = voz / np.abs(voz).max() * 0.9
-env = np.convolve(np.abs(voz), np.ones(int(0.3 * SR)) / int(0.3 * SR), "same"); env = np.clip(env / 0.08, 0, 1)
+_k = int(0.3 * SR); _c = np.concatenate([[0], np.cumsum(np.abs(voz))]); env = (_c[np.clip(np.arange(N) + _k // 2, 0, N)] - _c[np.clip(np.arange(N) - _k // 2, 0, N)]) / _k   # media móvil rápida; env = np.clip(env / 0.08, 0, 1)
 musica *= (0.16 * (1 - 0.35 * env))[:, None]
 
 # --- efectos
