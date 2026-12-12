@@ -46,6 +46,7 @@ const caja = pts => pts.reduce((b, p) => [Math.min(b[0], p[0]), Math.min(b[1], p
 // Pelaje: relleno con degradado + textura de pelo interior + extras (rayas, manchas) + borde con cientos de pelitos.
 // o: {fill(ctx,caja)→estilo, seed, pelo (largo borde), densidad, dir (ángulo textura), flujo (inclinación pelos),
 //     largo(p,n)→factor, textura (nº trazos/1000u²), extras(ctx,R,caja), sombra (borde interior), claro, oscuro, ya (puntos ya densos)}
+M.BORDE = { largo: 0.55, paso: 1.5, contraste: 0.55, reparto: [0.86, 0.94] };  // antes: {1, 1, 1, [0.72, 0.88]}
 M.pelaje = (ctx, pts, o = {}) => {
   const R = rng(o.seed || 7), P = o.ya ? pts : M.curva(pts), b = caja(P), sentido = area(P) > 0 ? 1 : -1;
   const est = o.fill ? o.fill(ctx, b) : '#e8862f';
@@ -63,20 +64,22 @@ M.pelaje = (ctx, pts, o = {}) => {
   if (o.sombra !== 0) { M.trazo(ctx, P); ctx.strokeStyle = `rgba(60,25,5,${o.sombra ?? 0.16})`; ctx.lineWidth = 9; ctx.filter = 'blur(3px)'; ctx.stroke(); ctx.filter = 'none'; }
   ctx.restore();
   // borde con pelo
-  const pelo = o.pelo ?? 7; if (pelo <= 0) return;
-  const paso = o.paso ?? 2.2; let acc = 0; const lineas = [[], [], []];
+  // M.BORDE: {largo, paso, contraste} global → borde suave con pocos pelitos finos y cortos (como la referencia).
+  const B = M.BORDE, pelo = (o.pelo ?? 7) * B.largo; if (pelo <= 0) return;
+  const paso = (o.paso ?? 2.2) * B.paso; let acc = 0; const lineas = [[], [], []];
   for (let i = 0; i < P.length; i++) {
     const p = P[i], q = P[(i + 1) % P.length], dx = q[0] - p[0], dy = q[1] - p[1], d = Math.hypot(dx, dy) || 1;
     for (let s = acc; s < d; s += paso) {
       const x = p[0] + (dx * s) / d, y = p[1] + (dy * s) / d, nx = (dy / d) * sentido, ny = (-dx / d) * sentido;
       const f = o.largo ? o.largo([x, y], [nx, ny]) : 1; if (f <= 0.02) continue;
       const l = pelo * f * (0.45 + R() * 0.9), a = Math.atan2(ny, nx) + (o.flujo ?? 0) + (R() - 0.5) * 0.7, k = R();
-      lineas[k < 0.72 ? 0 : k < 0.88 ? 1 : 2].push([x - nx * l * 0.4, y - ny * l * 0.4, x + Math.cos(a) * l * 0.6, y + Math.sin(a) * l * 0.6, a]);
+      const lj = k < B.reparto[0] ? 0 : k < B.reparto[1] ? 1 : 2, ll = lj === 0 ? l : l * 0.8;
+      lineas[lj].push([x - nx * ll * 0.45, y - ny * ll * 0.45, x + Math.cos(a) * ll * 0.55, y + Math.sin(a) * ll * 0.55, a]);
     }
     acc = ((acc - d) % paso + paso) % paso;
   }
   ctx.lineCap = 'round';
-  [[est, 1, lw * 1.15], [M.alfa(o.oscuro || '#7a3a10', 0.45), 1, lw], [M.alfa(o.claro || '#fff3dd', 0.55), 1, lw * 0.8]].forEach(([col, , g], j) => {
+  [[est, 1, lw * 1.15], [M.alfa(o.oscuro || '#7a3a10', 0.45 * B.contraste), 1, lw * 0.8], [M.alfa(o.claro || '#fff3dd', 0.55 * B.contraste), 1, lw * 0.7]].forEach(([col, , g], j) => {
     ctx.beginPath(); for (const [x0, y0, x1, y1, a] of lineas[j]) { ctx.moveTo(x0, y0); ctx.quadraticCurveTo((x0 + x1) / 2 + Math.cos(a + 1.57) * 1.2, (y0 + y1) / 2 + Math.sin(a + 1.57) * 1.2, x1, y1); }
     ctx.strokeStyle = col; ctx.lineWidth = g; ctx.stroke();
   });
