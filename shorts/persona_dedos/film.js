@@ -61,6 +61,10 @@ const tina = (ctx, x, y, t, w = 1500) => {
     M.pelaje(c, [[x - w / 2, y], [x + w / 2, y], [x + w / 2 - 30, y + 500], [x + w / 2 - 140, y + 760], [x - w / 2 + 140, y + 760], [x - w / 2 + 30, y + 500]], { seed: 21, pelo: 0, textura: 1.2, claro: '#ffffff', oscuro: '#8aa2a8', sombra: 0.25,
       fill: c => M.lineal(c, 0, y, 0, y + 760, [[0, '#ffffff'], [0.4, '#eef3f3'], [1, '#c2d0d2']]) });
     c.fillStyle = M.lineal(c, 0, y - 22, 0, y + 30, [[0, '#ffffff'], [1, '#d6e0e1']]); c.beginPath(); c.roundRect(x - w / 2 - 30, y - 22, w + 60, 52, 26); c.fill();
+    // toalla colgada del borde
+    M.pelaje(c, [[x - w / 2 + 120, y - 20], [x - w / 2 + 420, y - 20], [x - w / 2 + 400, y + 420], [x - w / 2 + 140, y + 440]], { seed: 22, pelo: 3, textura: 6, dir: 1.57, claro: '#fff4ea', oscuro: '#b0563f', sombra: 0.3,
+      fill: c => M.lineal(c, 0, y, 0, y + 440, [[0, '#f0a080'], [1, '#d97a5c']]), extras: c => { c.fillStyle = 'rgba(255,245,230,0.7)'; c.fillRect(x - w / 2 + 120, y + 340, 300, 26); c.fillRect(x - w / 2 + 120, y + 380, 300, 10); } });
+    c.fillStyle = 'rgba(255,255,255,0.5)'; c.beginPath(); c.ellipse(x + w * 0.2, y + 200, w * 0.18, 40, -0.05, 0, TAU); c.fill();
     for (const s of [-1, 1]) { c.fillStyle = '#d8b46a'; c.beginPath(); c.ellipse(x + s * (w / 2 - 170), y + 790, 50, 34, 0, 0, TAU); c.fill(); }
   }));
   // espuma: burbujas que se mueven un poco
@@ -205,7 +209,7 @@ const fondoYCam = (f, cam, par = 0.75) => { M.pintaFondo(ui, f, cam, par); M.cam
 const ANA = M.gente({ tipo: 'mujer', piel: 'canela', pelo: { tipo: 'coleta', color: 'castaño' }, ropa: { tipo: 'tirantes', color: '#e98b6c' }, ojos: '#5b3a22' });
 const BRAZO_MIRA = { mano: [150, -250], codo: [1, 0.6], tipo: 'abierta' };
 // persona sentada en la tina (la tina tapa del pecho hacia abajo). Devuelve los puntos del cuerpo.
-function enTina(t, { x = 900, y = 1900, s = 1, expr = 'normal', brazos = { der: BRAZO_MIRA }, mira = [0.6, -0.4], cabezaRot = 0.08, tinaX = 900, tinaW = 1500, alto = 330 } = {}) {
+function enTina(t, { x = 900, y = 1900, s = 1, expr = 'normal', brazos = { der: BRAZO_MIRA }, mira = [0.6, -0.4], cabezaRot = 0.08, tinaX = 900, tinaW = 1500, alto = 230 } = {}) {
   const pts = M.humano(ui, ANA, { x, y, s, sentado: true, expr, brazos, mira, cabezaRot }, t);
   tina(ui, tinaX, pts.cadera[1] - alto * s, t, tinaW);
   return pts;
@@ -262,7 +266,7 @@ const dedoXR = (c, r, t, { kv = 0, corte = 0, kArr = 0, brilloN = 1 } = {}) => {
 // ───────────── escenas ─────────────
 const fin = e => e.fin;
 const ESCENAS = [
-  { a: 0, nombre: '0 · Tina: mira sus dedos (loop)', dibuja: t => tomaTina(t, { x: 1000, y: 1110, z: 1.3 + 0.012 * Math.sin(t * 0.5) }) },
+  { a: 0, nombre: '0 · Tina: mira sus dedos (loop)', dibuja: t => tomaTina(t, { x: 1000, y: 1210, z: 1.6 + 0.015 * Math.sin(t * 0.5) }) },
   { a: () => tPal(0, 'empapen') - 0.35, nombre: '1 · Yemas arrugadas = llanta', dibuja(t, e) {
       const f = BANO(), k = t - e.ini, cam = { x: 900, y: 1000, z: 1.0 + k * 0.03 }; fondoYCam(f, cam, 0.4);
       const pose = { x: 770, y: 1480, s: 1.6, rot: -0.1 + Math.sin(t) * 0.01, k: 1 }; mano(ui, pose);
@@ -271,11 +275,13 @@ const ESCENAS = [
       const y1 = yema(pose, 1); M.resaltar(ui, [[y1[0] - 90, y1[1] - 110], [y1[0] + 90, y1[1] - 110], [y1[0] + 100, y1[1] + 150], [y1[0] - 100, y1[1] + 150]], prog(t, tl - 0.3, tl + 0.3), t);
     } },
   { a: 1, nombre: '2 · Lo controlan tus nervios', dibuja(t, e) {
-      const k = t - e.ini, pose = tomaTina(t, { x: 1000 + k * 10, y: 1060, z: 1.45 + k * 0.03 }, { kArr: 0.4 });
-      const tn = tPal(1, 'nervios'), kn = prog(t, tn - 0.5, tn + 0.2), cab = [900, 1000];
-      if (kn > 0) { M.neon(ui, [cab, [960, 1180], [1080, 1330], [1150, 1300], yema(pose, 1)], '#ffd84a', 6, false, kn);
-        ui.save(); ui.globalCompositeOperation = 'lighter'; ui.fillStyle = M.radial(ui, 900, 880, 200, [[0, `rgba(255,230,140,${0.6 * kn})`], [1, 'rgba(255,230,140,0)']]); ui.fillRect(700, 680, 400, 400); ui.restore();
-        const P = M.curva([cab, [960, 1180], [1080, 1330], [1150, 1300], yema(pose, 1)], false, 12); for (let i = 0; i < 3; i++) { const s = (t * 0.9 + i / 3) % 1, p = P[Math.floor(s * (P.length - 1))]; ui.save(); ui.globalCompositeOperation = 'lighter'; ui.fillStyle = M.radial(ui, p[0], p[1], 34, [[0, `rgba(255,250,210,${kn})`], [1, 'rgba(255,220,80,0)']]); ui.fillRect(p[0] - 34, p[1] - 34, 68, 68); ui.restore(); } }
+      const k = t - e.ini, p = tomaTina(t, { x: 980 + k * 10, y: 1180, z: 1.75 + k * 0.04 });
+      const tn = tPal(1, 'nervios'), kn = prog(t, tn - 0.6, tn + 0.1), c0 = [p.cabeza[0], p.cabeza[1] - 40], m = p.manoDer;
+      const ruta = [c0, [c0[0] + 30, c0[1] + 170], [c0[0] + 120, c0[1] + 200], [m[0] - 10, m[1] + 110], m];
+      if (kn > 0) { ui.save(); ui.globalCompositeOperation = 'lighter'; ui.fillStyle = M.radial(ui, c0[0], c0[1], 170, [[0, `rgba(255,230,140,${0.55 * kn})`], [1, 'rgba(255,230,140,0)']]); ui.fillRect(c0[0] - 170, c0[1] - 170, 340, 340); ui.restore();
+        M.neon(ui, ruta, '#ffd84a', 5, false, kn);
+        const P = M.curva(ruta, false, 12); for (let i = 0; i < 3; i++) { const q = (t * 0.9 + i / 3) % 1, pt = P[Math.floor(q * (P.length - 1))]; ui.save(); ui.globalCompositeOperation = 'lighter'; ui.fillStyle = M.radial(ui, pt[0], pt[1], 30, [[0, `rgba(255,250,210,${kn})`], [1, 'rgba(255,220,80,0)']]); ui.fillRect(pt[0] - 30, pt[1] - 30, 60, 60); ui.restore(); } }
+      const ti = tPal(1, 'inmersión'); M.resaltar(ui, [[m[0] - 70, m[1] - 90], [m[0] + 70, m[1] - 90], [m[0] + 70, m[1] + 70], [m[0] - 70, m[1] + 70]], prog(t, ti - 0.3, ti + 0.3) * (1 - prog(t, tn - 0.5, tn - 0.2)), t);
     } },
   { a: 2, nombre: '3 · Mano bajo el agua, un rato', dibuja(t, e) {
       const f = BANO(), k = t - e.ini, cam = { x: 900, y: 1300, z: 1.25 + k * 0.04 }; fondoYCam(f, cam, 0.5);
@@ -311,7 +317,7 @@ const ESCENAS = [
     } },
   { a: 5, nombre: '7 · Manos y pies', dibuja(t, e) {
       const f = BANO(), k = t - e.ini, cam = { x: 900 + k * 12, y: 1250, z: 1.05 + k * 0.02 }; fondoYCam(f, cam, 0.7);
-      persona({ x: 1150, y: 1310, s: 0.8, sonrisa: 0.6, mira: -0.8 }, t);
+      const pp = M.humano(ui, ANA, { x: 1150, y: 1900 - 1605 + 1380 + 230, s: 1, sentado: true, expr: 'sonrisa', brazos: { der: BRAZO_MIRA }, mira: [-0.7, 0.2] }, t);
       // pies que salen de la espuma al otro extremo
       for (const [px, a] of [[430, -0.25], [530, 0.1]]) { ui.save(); ui.translate(px, 1360); ui.rotate(a); M.pega(ui, M.cache('pie', [-70, -200, 70, 40], 1.6, c => {
           M.pelaje(c, [[-50, 30], [-58, -90], [-52, -150], [-30, -185], [0, -192], [30, -185], [52, -150], [58, -90], [50, 30]], { seed: 61, pelo: 0, textura: 0.8, claro: PIEL.luz, oscuro: PIEL.sombra, sombra: 0.22, fill: c => M.lineal(c, 0, -190, 0, 30, [[0, '#f0c7b8'], [1, PIEL.sombra]]) });
@@ -377,7 +383,7 @@ const ESCENAS = [
   { a: 10, nombre: '13 · Sígueme (tina)', dibuja(t, e) {
       const k = t - e.ini; tomaTina(t, { x: 960, y: 1060, z: 1.55 - k * 0.04 }, { kArr: 1 });
     } },
-  { a: () => DUR - 2.6, nombre: '14 · Tina: vuelve al inicio', dibuja: t => tomaTina(t - DUR, { x: 1000, y: 1110, z: 1.3 + 0.012 * Math.sin((t - DUR) * 0.5) }) },
+  { a: () => DUR - 2.6, nombre: '14 · Tina: vuelve al inicio', dibuja: t => tomaTina(t - DUR, { x: 1000, y: 1210, z: 1.6 + 0.015 * Math.sin((t - DUR) * 0.5) }) },
 ];
 ESCENAS.forEach(e => { const v = typeof e.a === 'function' ? e.a() : e.a === 0 ? 0 : Number.isInteger(e.a) ? L(e.a).ini - 0.12 : e.a; e.ini = Math.round(v * 30) / 30; });
 ESCENAS.forEach((e, i) => { e.fin = ESCENAS[i + 1] ? ESCENAS[i + 1].ini : DUR; });
