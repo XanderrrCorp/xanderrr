@@ -857,7 +857,7 @@ M.POSES_BRAZO = {
   reposo: { f: (q, A) => [[16, A * 0.97], [1, 0.2], 'relajada'], p: (q, A) => [[A * 0.06, A * 0.97], [-1, 0], 'relajada'] },
   saludar: { f: (q, A, t) => [[A * 0.42 + Math.sin(t * 9) * A * 0.12, -A * 0.58], [1, 0.5], 'abierta'], p: (q, A, t) => [[A * 0.3 + Math.sin(t * 9) * A * 0.1, -A * 0.62], [0.3, 1], 'abierta'] },
   señalar: { f: (q, A) => [[A * 0.97, -A * 0.06], [0, 1], 'señala'], p: (q, A) => [[A * 0.97, -A * 0.14], [0, 1], 'señala'] },
-  cara: { f: (q, A) => [[-(q.hombro - q.cabW * 0.52 * q.cab / 200), -(22 + q.cuello + q.cab * 0.04)], [1, 0.2], 'abierta', [0.4, 1]], p: (q, A) => [[q.cab * 0.36, -(26 + q.cuello + q.cab * 0.06)], [0.2, 1], 'abierta'] },
+  cara: { f: (q, A) => [[-(q.hombro - q.cabW * 0.6 * q.cab / 200), -(22 + q.cuello + q.cab * 0.04)], [1, 0.2], 'abierta', [0.4, 1]], p: (q, A) => [[q.cab * 0.36, -(26 + q.cuello + q.cab * 0.06)], [0.2, 1], 'abierta'] },
   rascarse: { f: (q, A, t) => [[-(q.hombro - q.cabW * 0.28) + Math.sin(t * 16) * 6, -(22 + q.cuello + q.cab * 0.86) + Math.cos(t * 16) * 5], [1, -0.4], 'relajada'], p: (q, A, t) => [[-q.cab * 0.05 + Math.sin(t * 16) * 6, -(26 + q.cuello + q.cab * 0.9)], [1, -0.3], 'relajada'] },
   sostener: { f: (q, A) => [[-q.hombro * 0.45, A * 0.42], [0.6, 1], 'sostiene'], p: (q, A) => [[A * 0.45, A * 0.3], [-0.3, 1], 'sostiene'] },
   cruzados: { f: (q, A) => [[-q.hombro * 1.25, A * 0.4], [1, 0.6], 'relajada'], p: (q, A) => [[A * 0.2, A * 0.4], [0, 1], 'relajada'] },
@@ -913,7 +913,7 @@ M.humano = (ctx, q, pose, t) => {
   const despues = cual => { const n = nombreDe(cual); return n && typeof n === 'object' ? n.mano && n.mano[1] < -(q.cuello + 30) : ['cara', 'rascarse', 'saludar', 'estirar'].includes(n); };
   const brazo = (lado, cual) => {
     const nombre = nombreDe(cual);
-    const Sx = prof ? (cual === 'der' ? -4 : -12) + (vista === '34' ? (cual === 'der' ? q.hombro * 0.55 : -q.hombro * 0.55) : 0) : lado * q.hombro, Sh = [Sx, N + (prof ? 30 : 26) + (e.temblor > 0 ? -8 : 0)];
+    const Sx = vista === '34' ? (cual === 'der' ? q.hombro * 0.86 + 2 : -q.hombro * 0.86 + 14) : prof ? (cual === 'der' ? -4 : -12) : lado * q.hombro, Sh = [Sx, N + (prof ? 30 : 26) + (e.temblor > 0 ? -8 : 0)];
     let obj, pista, tipo, fs = [1, 1];
     if (nombre && typeof nombre === 'object') { obj = nombre.mano; pista = nombre.codo || (prof ? [-1, 0.3] : [1, 0.4]); tipo = nombre.tipo || 'relajada'; fs = nombre.escorzo || fs; }
     else if (paso > 0 && prof && (!nombre || nombre === 'reposo')) { const u = (((fase / TAU + (cual === 'der' ? 0.5 : 0)) % 1) + 1) % 1, sw = Math.cos(TAU * u) * 0.5 * paso;
@@ -963,7 +963,7 @@ M.humano = (ctx, q, pose, t) => {
 M.encuadre = (q, pose, plano = 'entero', { dx = 0, dy = 0 } = {}) => {
   const s = pose.s ?? 1, G = geo(q, pose), cab = pose.y + G.cabY * s;
   if (plano === 'cara') return { x: pose.x + dx, y: cab + q.cab * 0.12 * s + dy, z: 760 / (q.cab * s * 1.3) };
-  if (plano === 'medio') return { x: pose.x + dx, y: cab + (G.N - G.cabY + q.torsoH * 0.35) * s + dy, z: 900 / ((q.torsoH + q.cab + q.cuello) * s * 1.25) };
+  if (plano === 'medio') return { x: pose.x + dx, y: cab + (q.cab * 0.5 + q.cuello + q.torsoH * 0.38) * s + dy, z: 1250 / ((q.torsoH + q.cab + q.cuello) * s) };
   const alto = -G.cabY + q.cab * 0.6; return { x: pose.x + dx, y: pose.y - alto * s * 0.5 + dy, z: 1250 / (alto * s) };
 };
 M.avatarHumano = (q, expr = 'sonrisa') => (ctx, x, y, r) => { ctx.save(); ctx.translate(x, y + r * 0.15); const k = r / (q.cab * 0.72); ctx.scale(k, k); ctx.translate(0, -geo(q, {}).cabY); M.humano(ctx, q, { x: 0, y: 0, expr, sinSombra: true }, 0); ctx.restore(); };
