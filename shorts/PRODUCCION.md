@@ -2,7 +2,15 @@
 
 Videos verticales 1080x1920 a 30 fps para la página de Facebook Xanderrr. Cada video es una carpeta en `shorts/`; se renderiza con three.js / canvas 2D dentro de Chromium (Playwright) y se programa con la API de Facebook.
 
-## Reglas de contenido (todas obligatorias)
+## Estilo actual (desde el 13 de diciembre de 2026): ilustración pintada con código
+
+Manda sobre las reglas viejas cuando chocan. Referencia y motor: `gato_cola/` (`motor.js` = `window.M`, cargado en index.html antes de film.js).
+- Visual: personajes articulados con degradados, pelo/textura en trazos y caras expresivas; fondos acogedores desenfocados; cambio de toma cada 2-3 s; círculo de rayos X, humo/neón, contorno amarillo punteado con flechas; subtítulos karaoke arriba con recuadro amarillo; tarjeta Seguir → Siguiendo con corazones.
+- Guion (~110-130 palabras, ~45 s, tono tranquilo y explicativo): gancho "Si [situación visible]… no es [lo obvio]: es [lo sorprendente]" → "Se llama ___" → "Es que…" (mecanismo con detalles dibujables) → algo que te toca a ti → comparación → "¿Cómo sabes que…?" (opcional) → "Así que no es X, es Y" → un solo CTA al final ("Sígueme para…") que empalma con la primera frase (loop).
+- "Día 1" solo como texto pequeño en pantalla los primeros segundos, no en la voz. Sin CTA a la mitad.
+- Temas siempre distintos entre sí y a lo ya publicado.
+
+## Reglas de contenido (anteriores) (todas obligatorias)
 
 - **Gancho en el primer segundo**: pregunta o situación que la gente reconoce; nada de "hola".
 - **"Día 1"**: todos los videos dicen "Día uno …" (nunca otro número) en el CTA de la mitad.
