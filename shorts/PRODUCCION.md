@@ -30,7 +30,7 @@ Videos verticales 1080x1920 a 30 fps para la página de Facebook Xanderrr. Cada 
 
 1. `cp -a plantilla nueva && cd nueva && rm -rf out voz && mkdir out voz`.
 2. Escribir `guion.txt` (una frase por línea, 15-25 líneas). Duración objetivo: mascotas 70-90 s, cuerpo 60-70 s, psicología 60-70 s, absurdo 30-40 s.
-3. Voz: `python3 voz.py 0.95` (mascotas) o `python3 voz.py 1.0`. Escribe `out/voz.wav` y `out/tiempos.json` (lee `out/voz.log`). La voz es la voz clonada del usuario en MiniMax (el proxy pone la clave).
+3. Voz: `python3 voz.py 0.95` (mascotas) o `python3 voz.py 1.0`. Ojo: `voz.py` guarda cada línea en `voz/NN_vel.mp3` por número de línea; si cambias el guion, borra los mp3 de las líneas cambiadas (o todo `voz/`). Si MiniMax responde límite por minuto (varios videos a la vez), reintenta con esperas de 20 s. Escribe `out/voz.wav` y `out/tiempos.json` (lee `out/voz.log`). La voz es la voz clonada del usuario en MiniMax (el proxy pone la clave).
 4. Fijar `dur` en `out/tiempos.json`: fin de la última línea + ~1 s, con `dur*30` divisible por el número de partes del render.
 5. Reescribir las escenas en `film.js` (o `partes/escenas.js` + `python3 arma.py .`), los subtítulos (`SUBS`/`CLAVE`/`NUM`), y el sonido (`CORTES` y `campana` en `sonido.py`, o `sonido.json` `{"cortes":[...],"cta":[...]}`). `node --check film.js`.
 6. Revisar cuadros: `./foto.sh /ruta/hoja.jpg t1 t2 t3 …` (hasta 6 tiempos por hoja) y mirarlos con Read. Corregir solapes, textos tapados, personajes fuera de cuadro, cámara dentro de objetos.
