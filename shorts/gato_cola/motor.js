@@ -619,7 +619,7 @@ const capaRopa = (q, desde, hasta, ex = 0.12) => ({ col: q.ropa.color, osc: q.ro
 const capaPant = (q, hasta, ex = 0.1) => ({ col: q.pant.color, osc: q.pantOsc, luz: q.pantLuz, desde: 0, hasta, ex, tex: 3.5, pliegues: true });
 function brazoSegs(q) {
   const g = q.gros, t = q.ropa.tipo, larga = t !== 'camiseta' && t !== 'vestido' && t !== 'tirantes';
-  const up = segH(q, 'bs' + t, q.brazo, 68 * g, 52 * g, t === 'tirantes' ? [capaPiel(q)] : t === 'camiseta' || t === 'vestido' ? [capaPiel(q), capaRopa(q, 0, 0.5, 0.22)] : [capaRopa(q, 0, 1, 0.08)]);
+  const up = segH(q, 'bs' + t, q.brazo, 68 * g, 52 * g, t === 'tirantes' ? [capaPiel(q)] : t === 'camiseta' || t === 'vestido' ? [capaPiel(q), capaRopa(q, 0, 0.5, 0.12)] : [capaRopa(q, 0, 1, 0.08)]);
   const lo = segH(q, 'bi' + t, q.antebrazo, 54 * g, 40 * g, larga ? [capaPiel(q), capaRopa(q, 0, 0.88, 0.1)] : [capaPiel(q)]);
   return [up, lo];
 }

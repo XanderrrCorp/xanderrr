@@ -202,17 +202,21 @@ const banda = (ctx, x, y, w, h, t, k) => { ctx.save(); ctx.translate(x, y); ctx.
 
 // ───────────── persona en la tina ─────────────
 const fondoYCam = (f, cam, par = 0.75) => { M.pintaFondo(ui, f, cam, par); M.camara(ui, cam); };
-const persona = (o, t) => M.persona(ui, PIEL, 'p', o, t);
-// toma de la tina: la persona mira su mano levantada. kArr = arrugas, sorpresa = 0..1
-function tomaTina(t, cam, { kArr = 1, sorpresa = 0, manoY = 0 } = {}) {
-  const f = BANO(); fondoYCam(f, cam, 0.75);
-  persona({ x: 900, y: 1290, s: 0.95, ojos: 1 + sorpresa * 0.25, sonrisa: lerp(0.4, 0.1, sorpresa), mira: 0.7, cabezaRot: 0.06 }, t);
-  tina(ui, 900, 1420, t);
-  const pose = { x: 1180, y: 1180 + manoY + Math.sin(t * 1.2) * 6, s: 0.62, rot: -0.15 + Math.sin(t * 0.9) * 0.03, k: kArr };
-  mano(ui, pose); gotas(ui, pose.x - 50, pose.x + 60, pose.y + 230, t, 4);
-  return pose;
+const ANA = M.gente({ tipo: 'mujer', piel: 'canela', pelo: { tipo: 'coleta', color: 'castaño' }, ropa: { tipo: 'tirantes', color: '#e98b6c' }, ojos: '#5b3a22' });
+const BRAZO_MIRA = { mano: [150, -250], codo: [1, 0.6], tipo: 'abierta' };
+// persona sentada en la tina (la tina tapa del pecho hacia abajo). Devuelve los puntos del cuerpo.
+function enTina(t, { x = 900, y = 1900, s = 1, expr = 'normal', brazos = { der: BRAZO_MIRA }, mira = [0.6, -0.4], cabezaRot = 0.08, tinaX = 900, tinaW = 1500, alto = 330 } = {}) {
+  const pts = M.humano(ui, ANA, { x, y, s, sentado: true, expr, brazos, mira, cabezaRot }, t);
+  tina(ui, tinaX, pts.cadera[1] - alto * s, t, tinaW);
+  return pts;
 }
-
+// toma de la tina: la persona mira su mano levantada
+function tomaTina(t, cam, { expr = 'pensativo' } = {}) {
+  const f = BANO(); fondoYCam(f, cam, 0.75);
+  const p = enTina(t, { expr });
+  gotas(ui, p.manoDer[0] - 25, p.manoDer[0] + 25, p.manoDer[1] + 60, t, 3);
+  return p;
+}
 // ───────────── ayudas didácticas ─────────────
 const pildora = (ctx, x, y, txt, k, { col = '#ffd632', tinta = '#2a2100', tam = 46 } = {}) => { if (k <= 0) return; const s = rebote(k); ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
   ctx.font = `800 ${tam}px Poppins`; const w = ctx.measureText(txt).width + tam * 1.1, h = tam * 1.6; ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
