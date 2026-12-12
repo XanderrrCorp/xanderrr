@@ -160,7 +160,10 @@ const cable = (ctx, x, y, dir, col, t) => { ctx.save(); ctx.translate(x, y); ctx
 // ───────────── tomas reutilizables ─────────────
 // Paseo por la calle soleada: es la toma del loop (tp = t al inicio, tp = t − DUR al final)
 function paseo(tp) {
-  const x = 640 + tp * 190, pose = { x, y: 1800, s: 1, vista: 'perfil', dir: 1, paso: 1, fase: tp * 7, expr: mez(EH.normal, ENTRECERRAR, 0.35), mira: [0.6, -0.2] };
+  // en el empalme del loop (tp≈0) Leo frena casi hasta parar y sigue: así el último cuadro ≈ el primero
+  const erf = z => { const s = Math.sign(z), x1 = Math.abs(z), k = 1 / (1 + 0.3275911 * x1); return s * (1 - (((((1.061405429 * k - 1.453152027) * k) + 1.421413741) * k - 0.284496736) * k + 0.254829592) * k * Math.exp(-x1 * x1)); };
+  const rec = tp - 0.92 * 0.6 * Math.sqrt(PI) / 2 * erf(tp / 0.6), lento = 1 - 0.92 * Math.exp(-((tp / 0.6) ** 2));
+  const x = 640 + rec * 190, pose = { x, y: 1800, s: 1, vista: 'perfil', dir: 1, paso: lerp(0.3, 1, lento), fase: rec * 7, expr: mez(EH.normal, ENTRECERRAR, 0.35), mira: [0.6, -0.2] };
   const cam = { x: x + 140, y: 1240, z: 1.22 };
   fondoYCam(CALLE(), cam, 0.7); M.humano(ui, LEO, pose, tp + 100); M.sinCamara(ui);
   sol(920, 280, 0.75, tp + 100);

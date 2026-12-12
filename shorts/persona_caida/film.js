@@ -226,7 +226,7 @@ function tomaLoop(tp, t) {
 const ESCENAS = [
   { a: 0, nombre: '0 · Se está quedando dormido (loop)', dibuja: t => tomaLoop(t, t) },
   { a: () => tPal(0, 'sientes') - 0.1, nombre: '1 · Siente que cae', dibuja(t, e) {
-      const k = t - e.ini, py = 1300 + k * 260, cam = { x: 800, y: py - 420 + 0 * k, z: 1.05 + k * 0.04 }; fondoYCam(CIELO(), { ...cam, y: 1150 - k * 120 }, 0.5); M.camara(ui, cam);
+      const k = t - e.ini, py = 1300 + k * 260, cam = { x: 800, y: py - 470, z: 0.9 + k * 0.04 }; fondoYCam(CIELO(), { ...cam, y: 1150 - k * 120 }, 0.5); M.camara(ui, cam);
       const fl = Math.sin(t * 9), pose = { x: 800, y: py, s: 0.95, expr: 'sorpresa', brazos: { der: { mano: [150 + fl * 30, -250 + fl * 20], codo: [1, 0.6], tipo: 'abierta' }, izq: { mano: [150 - fl * 30, -240 - fl * 20], codo: [1, 0.6], tipo: 'abierta' } } };
       const cx = 800, cy = py - 520; ui.translate(cx, cy); ui.rotate(Math.sin(k * 1.8) * 0.16 - 0.05); ui.translate(-cx, -cy);
       M.humano(ui, LU, pose, t); M.sinCamara(ui); rayasCaida(ui, t, 1);
@@ -239,13 +239,13 @@ const ESCENAS = [
       M.sinCamara(ui); const pc = aPant(cam, CAB); if (kb > 0) { M.ondas(ui, pc[0] - 40, pc[1] - 120, -PI / 2 - 0.4, t, 1 - prog(t, tb + 0.9, tb + 1.3), '#ffe27a'); M.ondas(ui, pc[0] + 360, pc[1] - 110, -PI / 2 + 0.3, t, 1 - prog(t, tb + 0.9, tb + 1.3), '#ffe27a'); }
     } },
   { a: () => tPal(0, 'sueño') - 0.35, nombre: '3 · Sentado: falsa alarma', dibuja(t, e) {
-      const k = t - e.ini, ta = tPal(0, 'alarma'), cam = { x: 640, y: 1120 - k * 10, z: 1.75 + k * 0.05 }; fondoYCam(DORM(), cam);
+      const k = t - e.ini, ta = tPal(0, 'alarma'), cam = { x: 640, y: 1090 - k * 10, z: 1.6 + k * 0.05 }; fondoYCam(DORM(), cam);
       sentado(t, { expr: t > ta - 0.3 ? M.mezclaExpr(M.EXPRH.sorpresa, M.EXPRH.pensativo, prog(t, ta + 0.5, ta + 1.1)) : 'sorpresa', brazos: k < 0.8 ? 'reposo' : { der: 'rascarse', izq: 'reposo' } });
       M.sinCamara(ui); const ka = prog(t, ta - 0.25, ta + 0.1); campana(ui, 790, 640, 0.9, t, ka);
       if (ka > 0) { ui.fillStyle = `rgba(255,40,40,${0.12 * ka * (0.5 + 0.5 * Math.sin(t * 20))})`; ui.fillRect(0, 0, W, H); }
     } },
   { a: 1, nombre: '4 · Se llama sacudida hípnica', dibuja(t, e) {
-      const k = t - e.ini, cam = { x: 900 + k * 25, y: 1380, z: 1.08 + k * 0.03 }; fondoYCam(DORM(), cam);
+      const k = t - e.ini, cam = { x: 880 + k * 15, y: 1380, z: 1.04 + k * 0.03 }; fondoYCam(DORM(), cam);
       const pulso = Math.max(0, Math.sin(k * 3.2)) ** 6, sal = pulso * 22;
       acostado(t, { y: HY - sal, expr: pulso > 0.3 ? 'sorpresa' : 'dormido' });
       const kr = prog(t, e.ini + 0.3, e.ini + 1.0);
@@ -265,15 +265,15 @@ const ESCENAS = [
       const n = SIETE.filter((_, j) => t >= ts + j * 0.13).length; if (n > 0) textoNeon(ui, `${n} de 10`, 540, 1640, 120, '#ffd632', prog(t, ts, ts + 0.2));
     } },
   { a: 2, nombre: '6 · El cerebro apaga el cuerpo', dibuja(t, e) {
-      const k = t - e.ini, cam = { x: 640, y: 1400, z: 1.65 + k * 0.04 }; fondoYCam(DORM(), cam);
+      const k = t - e.ini, cam = { x: 640, y: 1350, z: 1.65 + k * 0.04 }; fondoYCam(DORM(), cam);
       acostado(t, {}); M.sinCamara(ui);
       const ta = tPal(2, 'apagando'), pc = aPant(cam, CAB);
-      M.rayosX(ui, 560, 720, 250, prog(t, e.ini + 0.15, e.ini + 0.5), (c, r) => cerebroRX(c, r, t, { apagado: prog(t, ta - 0.2, ta + 0.8) }));
+      M.rayosX(ui, 560, 640, 240, prog(t, e.ini + 0.15, e.ini + 0.5), (c, r) => cerebroRX(c, r, t, { apagado: prog(t, ta - 0.2, ta + 0.8) }));
       M.flecha(ui, pc[0] + 20, pc[1] - 90, -PI / 2 + 0.2, prog(t, e.ini + 0.5, e.ini + 0.8), t, 70);
       zzz(ui, pc[0] + 60, pc[1] - 160, t, prog(t, ta, ta + 0.5));
     } },
   { a: () => tPal(2, 'músculos') - 0.4, nombre: '7 · Los músculos se aflojan', dibuja(t, e) {
-      const k = t - e.ini, cam = { x: 980 - k * 20, y: 1400, z: 1.2 + k * 0.03 }; fondoYCam(DORM(), cam);
+      const k = t - e.ini, cam = { x: 900 - k * 10, y: 1380, z: 1.04 + k * 0.025 }; fondoYCam(DORM(), cam);
       acostado(t, {});
       // línea de tensión sobre el cuerpo: de zigzag (tenso) a plana (relajado), y luces que se apagan de la cabeza a los pies
       const kr = suave(prog(k, 0.3, 1.8)), n = 15, pts = [];
@@ -283,11 +283,11 @@ const ESCENAS = [
       M.sinCamara(ui);
     } },
   { a: 3, nombre: '8 · La parte que sigue despierta', dibuja(t, e) {
-      const k = t - e.ini, cam = { x: 600, y: 1420, z: 1.9 + k * 0.04 }; fondoYCam(DORM(), cam);
+      const k = t - e.ini, cam = { x: 600, y: 1360, z: 1.8 + k * 0.04 }; fondoYCam(DORM(), cam);
       acostado(t, {}); M.sinCamara(ui);
       const td = tPal(3, 'despierta');
-      M.rayosX(ui, 540, 760, 270, prog(t, e.ini + 0.1, e.ini + 0.45), (c, r) => cerebroRX(c, r, t, { apagado: 1, despierta: prog(t, td - 0.2, td + 0.3) }));
-      M.flecha(ui, 540 + 50 * 1.35, 760 + 120 * 1.35, PI * 0.8, prog(t, td, td + 0.3), t, 80);
+      M.rayosX(ui, 540, 650, 250, prog(t, e.ini + 0.1, e.ini + 0.45), (c, r) => cerebroRX(c, r, t, { apagado: 1, despierta: prog(t, td - 0.2, td + 0.3) }));
+      M.flecha(ui, 540 + 40 * 1.25, 650 + 120 * 1.25, PI * 0.8, prog(t, td, td + 0.3), t, 80);
     } },
   { a: () => tPal(3, 'confunde') - 0.25, nombre: '9 · Confunde relajarse con caer', dibuja(t, e) {
       const k = t - e.ini, tc = tPal(3, 'caída'), cae = prog(t, tc - 0.9, tc + 0.2), dy = cae * cae * 500 + k * 40;
@@ -297,17 +297,17 @@ const ESCENAS = [
       M.sinCamara(ui); rayasCaida(ui, t, cae); textoNeon(ui, '?', 300, 640, 150, '#ffd632', prog(t, e.ini + 0.3, e.ini + 0.6), Math.sin(t * 3) * 0.12);
     } },
   { a: 4, nombre: '10 · Dispara la alarma', dibuja(t, e) {
-      const k = t - e.ini, ta = tPal(4, 'alarma'), cam = { x: 620, y: 1420, z: 1.85 + k * 0.05 }; fondoYCam(DORM(), cam);
+      const k = t - e.ini, ta = tPal(4, 'alarma'), cam = { x: 620, y: 1360, z: 1.8 + k * 0.05 }; fondoYCam(DORM(), cam);
       acostado(t, {}); M.sinCamara(ui);
       const kr = prog(t, ta - 0.2, ta + 0.2);
-      M.rayosX(ui, 560, 780, 250, prog(t, e.ini + 0.05, e.ini + 0.35), (c, r) => cerebroRX(c, r, t, { apagado: 0.8, despierta: 1, rojo: kr }));
-      campana(ui, 860, 520, 0.75, t, kr);
+      M.rayosX(ui, 560, 660, 240, prog(t, e.ini + 0.05, e.ini + 0.35), (c, r) => cerebroRX(c, r, t, { apagado: 0.8, despierta: 1, rojo: kr }));
+      campana(ui, 860, 470, 0.7, t, kr);
       if (kr > 0) { ui.fillStyle = `rgba(255,40,40,${0.14 * kr * (0.5 + 0.5 * Math.sin(t * 20))})`; ui.fillRect(0, 0, W, H); }
     } },
   { a: () => tPal(4, 'todo') - 0.15, nombre: '11 · Todo el cuerpo se tensa', dibuja(t, e) {
       const k = t - e.ini, tg = tPal(4, 'golpe'), kt = prog(t, tPal(4, 'tensa') - 0.1, tPal(4, 'tensa') + 0.2), sal = Math.sin(PI * kt) * 50;
       const [dx, dy] = temblor(t, kt * (1 - prog(t, tg + 0.3, tg + 0.8)), 10);
-      const cam = { x: 900 + dx, y: 1380 + dy, z: 1.15 + k * 0.03 }; fondoYCam(DORM(), cam);
+      const cam = { x: 880 + dx, y: 1380 + dy, z: 1.06 + k * 0.03 }; fondoYCam(DORM(), cam);
       acostado(t, { y: HY - sal, expr: kt > 0 ? 'escalofrio' : 'dormido' });
       M.resaltar(ui, [[CAB[0] - 120, HY - 40 - sal], [CAB[0] - 60, HY - 160 - sal], [HX, HY - 200 - sal], [CX + 470, HY - 160], [CX + 500, HY + 40], [HX, HY + 120], [CAB[0] - 60, HY + 110]], kt, t);
       M.sinCamara(ui);
@@ -315,21 +315,21 @@ const ESCENAS = [
       M.flecha(ui, a[0], a[1], PI / 2, prog(t, tg - 0.2, tg + 0.1), t, 70); M.flecha(ui, b[0], b[1], PI / 2, prog(t, tg - 0.1, tg + 0.2), t, 70);
     } },
   { a: 5, nombre: '12 · Cansado', dibuja(t, e) {
-      const k = t - e.ini, pose = { x: 800, y: 1800, s: 1, expr: M.mezclaExpr(M.EXPRH.dormido, BOSTEZO, Math.sin(PI * prog(k, 0.1, 1.3))), brazos: 'estirar' }, cam = M.encuadre(LU_DIA, pose, 'medio', { dy: -40 }); cam.z *= 1 + k * 0.04;
+      const k = t - e.ini, pose = { x: 800, y: 1800, s: 1, expr: M.mezclaExpr(M.EXPRH.dormido, BOSTEZO, Math.sin(PI * prog(k, 0.1, 1.3))), brazos: 'estirar' }, cam = { x: 800, y: 1080, z: 1.2 + k * 0.05 };
       fondoYCam(OFICINA(), cam); M.humano(ui, LU_DIA, pose, t); M.sinCamara(ui);
-      zzz(ui, 720, 600, t, prog(k, 0.2, 0.5));
+      zzz(ui, 760, 560, t, prog(k, 0.2, 0.5));
     } },
   { a: () => tPal(5, 'estresado') - 0.2, nombre: '13 · Estresado', dibuja(t, e) {
-      const k = t - e.ini, pose = { x: 800, y: 1800, s: 1, expr: 'triste', brazos: 'cara' }, cam = M.encuadre(LU_DIA, pose, 'medio', { dx: 30, dy: -60 }); cam.z *= 1.08 + k * 0.05;
+      const k = t - e.ini, pose = { x: 800, y: 1800, s: 1, expr: 'triste', brazos: 'cara' }, cam = { x: 830, y: 1060, z: 1.3 + k * 0.06 };
       fondoYCam(OFICINA(), cam); M.humano(ui, LU_DIA, pose, t); M.sinCamara(ui);
       // nube de garabatos de estrés
-      const ks = prog(k, 0.1, 0.4); if (ks > 0) { const pts = []; for (let i = 0; i <= 40; i++) { const a = i / 40 * TAU * 3 + t * 4, r = 60 + 30 * Math.sin(i * 1.7 + t * 6); pts.push([540 + Math.cos(a) * r * 1.6, 520 + Math.sin(a) * r * 0.7]); } ui.save(); ui.globalAlpha = ks; M.neon(ui, pts, '#ff6a6a', 5); ui.restore(); }
+      const ks = prog(k, 0.1, 0.4); if (ks > 0) { const pts = []; for (let i = 0; i <= 40; i++) { const a = i / 40 * TAU * 3 + t * 4, r = 60 + 30 * Math.sin(i * 1.7 + t * 6); pts.push([540 + Math.cos(a) * r * 1.6, 440 + Math.sin(a) * r * 0.6]); } ui.save(); ui.globalAlpha = ks; M.neon(ui, pts, '#ff6a6a', 5); ui.restore(); }
     } },
-  { a: () => tPal(5, 'tomaste') - 0.15, nombre: '14 · Café tarde', dibuja(t, e) {
+  { a: () => tPal(5, 'café') - 0.3, nombre: '14 · Café tarde', dibuja(t, e) {
       const k = t - e.ini, taza = (c, q) => { cajaR(c, -38, -60, 76, 84, 12, '#f4efe6'); c.strokeStyle = '#f4efe6'; c.lineWidth = 10; c.beginPath(); c.arc(42, -20, 20, -1.2, 1.2); c.stroke(); c.fillStyle = '#5a3420'; c.fillRect(-32, -56, 64, 10); };
-      const pose = { x: 760, y: 1800, s: 1, expr: 'sonrisa', brazos: 'sostener', objeto: taza }, cam = M.encuadre(LU_DIA, pose, 'medio', { dx: 80, dy: -30 }); cam.z *= 1 + k * 0.05;
+      const pose = { x: 760, y: 1800, s: 1, expr: 'sonrisa', brazos: 'sostener', objeto: taza }, cam = { x: 860, y: 1080, z: 1.2 + k * 0.05 };
       fondoYCam(COCINA(), cam); const P = M.humano(ui, LU_DIA, pose, t);
-      M.humo(ui, [[P.manoDer[0], P.manoDer[1] - 70], [P.manoDer[0] + 20, P.manoDer[1] - 160], [P.manoDer[0] - 10, P.manoDer[1] - 250]], t, { col: '#ffffff', ancho: 18, fuerza: 0.6, onda: 10 });
+      M.humo(ui, [[P.manoDer[0], P.manoDer[1] - 70], [P.manoDer[0] + 20, P.manoDer[1] - 120], [P.manoDer[0] - 10, P.manoDer[1] - 170]], t, { col: '#ffffff', ancho: 18, fuerza: 0.6, onda: 10 });
       // reloj de pared (nítido): las 11 de la noche
       const rx = 1020, ry = 860; ui.beginPath(); ui.arc(rx, ry, 80, 0, TAU); ui.fillStyle = '#f4efe6'; ui.fill(); ui.lineWidth = 10; ui.strokeStyle = '#3a3550'; ui.stroke();
       ui.strokeStyle = '#2a2430'; ui.lineCap = 'round'; for (const [a, l, w] of [[-PI / 2 - PI / 6 - k * 0.02, 42, 9], [-PI / 2 + k * 0.6, 62, 5]]) { ui.lineWidth = w; ui.beginPath(); ui.moveTo(rx, ry); ui.lineTo(rx + Math.cos(a) * l, ry + Math.sin(a) * l); ui.stroke(); }
@@ -337,8 +337,8 @@ const ESCENAS = [
     } },
   { a: 6, nombre: '15 · Primates en los árboles', dibuja(t, e) {
       const k = t - e.ini, cam = { x: 900, y: 1200 + k * 40, z: 1.0 + k * 0.02 }; fondoYCam(SELVA(), cam, 0.5);
-      rama(ui, -200, 1300, 900, 70); mono(ui, 520, 870, 0.75, t, { seed: 1 }); rama(ui, 500, 2000, 1550, 80); mono(ui, 1180, 1515, 0.9, t, { seed: 2, dir: -1 });
-      M.sinCamara(ui); etiqueta(ui, '¿IDEA SIN COMPROBAR?', 540, 470, prog(t, tPal(6, 'sin') - 0.1, tPal(6, 'sin') + 0.2));
+      rama(ui, -200, 1300, 900, 70); mono(ui, 700, 870, 0.75, t, { seed: 1 }); rama(ui, 500, 2000, 1550, 80); mono(ui, 1180, 1515, 0.9, t, { seed: 2, dir: -1 });
+      M.sinCamara(ui); etiqueta(ui, '¿IDEA SIN COMPROBAR?', 540, 410, prog(t, tPal(6, 'sin') - 0.1, tPal(6, 'sin') + 0.2));
     } },
   { a: () => tPal(6, 'primates') - 0.2, nombre: '16 · Duerme en la rama y se resbala', dibuja(t, e) {
       const k = t - e.ini, cam = { x: 820, y: 1430, z: 1.5 + k * 0.05 }; fondoYCam(SELVA(), cam, 0.6);
@@ -353,23 +353,23 @@ const ESCENAS = [
       M.ondas(ui, 540, 700, -PI / 2, t, Math.sin(PI * prog(t, tb, tb + 1.0)), '#ffe27a');
     } },
   { a: 7, nombre: '18 · Como un copiloto', dibuja(t, e) {
-      const k = t - e.ini, cam = { x: 820 + k * 30, y: 1350, z: 1.05 }; fondoYCam(CALLE(), { x: 400 + t * 260 % 800, y: 1250, z: 1.05 }, 0.9); M.camara(ui, cam);
+      const k = t - e.ini, cam = { x: 820 + k * 30, y: 1350, z: 1.05 }; fondoYCam(CALLE(), { x: 1040 - (t - L(7).ini) * 150, y: 1250, z: 1.05 }, 0.9); M.camara(ui, cam);
       const ta = tPal(7, 'asusta'), ka = prog(t, ta - 0.1, ta + 0.2), bote = Math.sin(t * 13) * 3, cx = 820 + k * 30;
-      M.humano(ui, AMIGA, { x: cx - 120, y: 1500 + bote, s: 0.62, vista: 'perfil', sentado: true, expr: 'normal', brazos: { der: { mano: [170, 20], codo: [0, 1], tipo: 'puño' } } }, t);
-      M.humano(ui, LU_DIA, { x: cx + 100, y: 1520 + bote, s: 0.66, vista: 'perfil', sentado: true, expr: ka > 0 ? 'sorpresa' : 'sonrisa', brazos: ka > 0 ? { der: { mano: [220, -20], codo: [0, 1], tipo: 'abierta' } } : 'reposo', mira: ka > 0 ? [1, 0] : [0.5, 0] }, t);
+      ui.filter = 'brightness(0.72)'; M.humano(ui, AMIGA, { x: cx + 210, y: 1490 + bote, s: 0.6, vista: 'perfil', sentado: true, expr: 'normal', brazos: { der: { mano: [170, 20], codo: [0, 1], tipo: 'puño' } } }, t); ui.filter = 'none';
+      M.humano(ui, LU_DIA, { x: cx - 70, y: 1520 + bote, s: 0.66, vista: 'perfil', sentado: true, expr: ka > 0 ? 'sorpresa' : 'sonrisa', brazos: ka > 0 ? { der: { mano: [220, -20], codo: [0, 1], tipo: 'abierta' } } : 'reposo', mira: ka > 0 ? [1, 0] : [0.5, 0] }, t);
       carro(ui, cx, 1560 + bote * 0.6, t, t * 12);
       M.sinCamara(ui);
     } },
   { a: () => tPal(7, 'pisa') - 0.25, nombre: '19 · Pisa un freno que no existe', dibuja(t, e) {
-      const k = t - e.ini, tf = tPal(7, 'freno'), cam = { x: 960, y: 1260, z: 1.8 + k * 0.05 }; fondoYCam(CALLE(), { x: 400 + t * 260 % 800, y: 1250, z: 1.3 }, 0.9); M.camara(ui, cam);
+      const k = t - e.ini, tf = tPal(7, 'freno'), cam = { x: 880, y: 1260, z: 1.8 + k * 0.05 }; fondoYCam(CALLE(), { x: 1040 - (t - L(7).ini) * 150, y: 1250, z: 1.3 }, 0.9); M.camara(ui, cam);
       const cx = 820 + (tPal(7, 'pisa') - 0.25 - L(7).ini + 0.12) * 30, bote = Math.sin(t * 13) * 3;
-      M.humano(ui, LU_DIA, { x: cx + 100, y: 1520 + bote, s: 0.66, vista: 'perfil', sentado: true, expr: 'sorpresa', brazos: { der: { mano: [220, -20], codo: [0, 1], tipo: 'abierta' } }, mira: [1, 0] }, t);
+      M.humano(ui, LU_DIA, { x: cx - 70, y: 1520 + bote, s: 0.66, vista: 'perfil', sentado: true, expr: 'sorpresa', brazos: { der: { mano: [220, -20], codo: [0, 1], tipo: 'abierta' } }, mira: [1, 0] }, t);
       carro(ui, cx, 1560 + bote * 0.6, t, t * 12); M.sinCamara(ui);
       const kp = prog(t, tf - 0.35, tf);
       M.rayosX(ui, 560, 1450, 220, prog(t, e.ini + 0.1, e.ini + 0.4), (c, r) => {
         // pedal imaginario (punteado) y pie que lo pisa
         c.save(); c.setLineDash([14, 12]); M.neon(c, [[40, 40], [110, -40]], '#ffd632', 8); M.neon(c, [[110, -40], [130, 120]], '#ffd632', 5); c.restore();
-        c.save(); c.translate(lerp(-40, 30, kp), lerp(-90, -10, kp)); M.neon(c, [[-180, -120], [-120, -20], [-60, 30], [60, 40], [100, 20], [60, -10], [-60, -40], [-120, -130]], '#9fe0ff', 7, true); c.restore();
+        c.save(); c.translate(lerp(-60, 0, kp), lerp(-70, 0, kp)); M.neon(c, [[-170, -230], [-130, -60], [-150, 20], [60, 30], [115, 5], [100, -25], [-40, -50], [-80, -230]], '#9fe0ff', 7, true); M.neon(c, [[-150, 20], [60, 30]], '#ffffff', 4); c.restore();
         textoNeon(c, '!', 120, -130, 80, '#ff7a7a', kp);
       });
     } },
@@ -379,9 +379,9 @@ const ESCENAS = [
       zzz(ui, aPant(cam, CAB)[0] + 30, aPant(cam, CAB)[1] - 150, t, prog(k, 0.2, 0.6));
     } },
   { a: () => tPal(8, 'cerebro') - 0.3, nombre: '21 · Tu cerebro cuidándote', dibuja(t, e) {
-      const k = t - e.ini, tc = tPal(8, 'cuidándote'), cam = { x: 620, y: 1420, z: 1.8 + k * 0.04 }; fondoYCam(DORM(), cam);
+      const k = t - e.ini, tc = tPal(8, 'cuidándote'), cam = { x: 620, y: 1360, z: 1.8 + k * 0.04 }; fondoYCam(DORM(), cam);
       acostado(t, { expr: M.mezclaExpr(M.EXPRH.dormido, M.EXPRH.sonrisa, 0.5) }); M.sinCamara(ui);
-      M.rayosX(ui, 560, 760, 260, prog(t, e.ini + 0.05, e.ini + 0.35), (c, r) => cerebroRX(c, r, t, { corazon: prog(t, tc - 0.3, tc + 0.2) }));
+      M.rayosX(ui, 560, 650, 240, prog(t, e.ini + 0.05, e.ini + 0.35), (c, r) => cerebroRX(c, r, t, { corazon: prog(t, tc - 0.3, tc + 0.2) }));
       for (let i = 0; i < 6; i++) { const s = prog(t, tc + i * 0.2, tc + 1.3 + i * 0.2); if (s > 0 && s < 1) M.corazon(ui, 560 + Math.sin(i * 2.1) * 300, 900 - s * 450, 1.6, M.alfa('#ff6f8f', Math.sin(PI * s))); }
     } },
   { a: 9, nombre: '22 · Sígueme', dibuja(t, e) {
@@ -410,5 +410,4 @@ window.cuadro = t => {
 };
 await document.fonts.load('700 62px Poppins'); await document.fonts.load('800 62px Poppins');
 [DORM, CIELO, FILA, OFICINA, COCINA, SELVA, CALLE].forEach(f => f());
-console.log(window.ESCENAS.map(e => e.ini.toFixed(2) + " " + e.nombre).join("\n"));
 window.listo = true;
