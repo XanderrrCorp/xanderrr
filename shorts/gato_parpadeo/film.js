@@ -233,9 +233,9 @@ const ESCENAS = [
       texto('1', 400, 1450, 150 * rebote(k1), k1 * kf, '#ffd84a'); texto('2', 680, 1450, 150 * rebote(k2), k2 * kf, '#ffd84a');
     } },
   { a: 8, nombre: '12 · En su propio idioma (los dos con los ojos cerrados)', dibuja(t, e) {
-      const f = VENTANA(), k = t - e.ini, cam = { x: 840 - k * 10, y: 1000, z: 1.35 + k * 0.03 }; fondoYCam(f, cam, 0.7);
+      const f = VENTANA(), k = t - e.ini, cam = { x: 870 - k * 10, y: 960, z: 1.25 + k * 0.03 }; fondoYCam(f, cam, 0.7);
       const ka = lento(t, e.ini + 0.2, 0.6, 1.4, 0.6);
-      M.humano(ui, ANA, { x: 600, y: 1880, s: 0.95, vista: '34', expr: exH('sonrisa', ka), mira: [0.6, 0.1] }, t + 2);
+      M.humano(ui, ANA, { x: 650, y: 1880, s: 0.95, vista: '34', expr: exH('sonrisa', ka), mira: [0.6, 0.1] }, t + 2);
       banco(780, 1500, 1420);
       M.gatoFrente(ui, NAR, 'nar', { x: 1060, y: 1060, s: 0.85, expr: conAp(M.EXPR.normal, lento(t, e.ini + 0.5, 0.6, 1.2, 0.6)), giro: -0.4, cabezaRot: -0.06, cola: 0 }, t + 2);
       M.sinCamara(ui); corazones(t, e.ini + 1.2, 540, 900, 4, 200); lluvia(t);

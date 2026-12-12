@@ -187,7 +187,7 @@ const DISFRUTA = { ...M.EXPRH.dormido, sonr: 0.8, ab: 0.1, rubor: 0.5 };
 // Toma del loop: Sofi escucha en el cuarto, mece la cabeza; notas flotando. tp = t al inicio, t − DUR al final.
 function tomaCuarto(tp) {
   const pose = { x: SOFI_X, y: SOFI_Y, s: 1, expr: DISFRUTA, cabezaRot: Math.sin(tp * TAU / 2.5) * 0.07, brazos: 'reposo' };
-  const cam = M.encuadre(SOFI, pose, 'medio'); cam.x += 20; cam.y += 30 + Math.sin(tp * TAU / 10) * 6; cam.z *= 1.0 + 0.01 * Math.sin(tp * TAU / 10);
+  const cam = medio(pose); cam.x += 20; cam.y += 30 + Math.sin(tp * TAU / 10) * 6; cam.z *= 1.0 + 0.01 * Math.sin(tp * TAU / 10);
   M.pintaFondo(ui, CUARTO(), cam, 0.75); M.camara(ui, cam); const p = sofi(ui, pose, tp + 50);
   notas(ui, p.cabeza[0] + 330, p.cabeza[1] + 40, tp + 100, 1); M.sinCamara(ui);
 }
@@ -221,7 +221,7 @@ function barraCancion(c, x, y, w, kCur, tPico, t) {
 
 // ───────────── escenas ─────────────
 const CONC = () => M.ESC.concierto();
-const medio = (pose, dz = 1, dx = 0, dy = 0) => { const c = M.encuadre(SOFI, pose, 'medio', { dx, dy }); c.z *= dz; return c; };
+const medio = (pose, dz = 1, dx = 0, dy = 0) => { const c = M.encuadre(SOFI, pose, 'medio', { dx, dy }); c.z *= dz * 0.86; c.y -= 430 / c.z; return c; };
 const caraCam = (pose, dz = 1, dx = 0, dy = 0) => { const c = M.encuadre(SOFI, pose, 'cara', { dx, dy }); c.z *= dz; return c; };
 // Brazo en primer plano (pantalla): antebrazo diagonal con manga del suéter; k = piel de gallina
 function tomaBrazo(t, k, fondo = CUARTO(), cam = { x: 900, y: 1150, z: 1.6 }) {
@@ -248,9 +248,9 @@ const ESCENAS = [
     } },
   { a: 1, nombre: '3 · Concierto: se llama frisson', dibuja(t, e) {
       const k = t - e.ini, pose = { x: 800, y: 1820, expr: M.EXPRH.feliz, brazos: { der: 'estirar', izq: 'estirar' }, cabezaRot: Math.sin(t * 4) * 0.04 };
-      const cam = M.encuadre(SOFI, pose, 'entero'); cam.z *= 1.25 + k * 0.05; cam.y -= 40; M.pintaFondo(ui, CONC(), cam, 0.7); M.camara(ui, cam); sofi(ui, pose, t); M.sinCamara(ui);
+      const cam = M.encuadre(SOFI, pose, 'entero'); cam.z *= 1.25 + k * 0.05; cam.y -= 230; M.pintaFondo(ui, CONC(), cam, 0.7); M.camara(ui, cam); sofi(ui, pose, t); M.sinCamara(ui);
       const kf = rebote(prog(t, tPal(1, 'frisson') - 0.1, tPal(1, 'frisson') + 0.35));
-      if (kf > 0) { ui.save(); ui.translate(540, 640); ui.scale(kf, kf); ui.font = '800 150px Poppins'; ui.textAlign = 'center'; ui.textBaseline = 'middle';
+      if (kf > 0) { ui.save(); ui.translate(540, 1480); ui.scale(kf, kf); ui.font = '800 150px Poppins'; ui.textAlign = 'center'; ui.textBaseline = 'middle';
         ui.shadowColor = '#ff4fa0'; ui.shadowBlur = 40; ui.fillStyle = '#ffe9f4'; ui.fillText('FRISSON', 0, 0); ui.shadowBlur = 0; ui.lineWidth = 4; ui.strokeStyle = '#ff7ac0'; ui.strokeText('FRISSON', 0, 0); ui.restore(); }
     } },
   { a: 2, nombre: '4 · Rayos X: músculo en la base del vello', dibuja(t, e) {
@@ -276,24 +276,24 @@ const ESCENAS = [
     } },
   { a: 4, nombre: '7 · Rayos X: dopamina en el cerebro', dibuja(t, e) {
       const k = t - e.ini, pose = { x: SOFI_X, y: SOFI_Y, expr: DISFRUTA, cabezaRot: Math.sin(t * 2.5) * 0.05 };
-      const cam = caraCam(pose, 0.72 + k * 0.02, 0, 120); M.pintaFondo(ui, CONC(), cam, 0.8); M.camara(ui, cam); const p = sofi(ui, pose, t); M.sinCamara(ui);
+      const cam = caraCam(pose, 0.72 + k * 0.02, 0, -40); M.pintaFondo(ui, CONC(), cam, 0.8); M.camara(ui, cam); const p = sofi(ui, pose, t); M.sinCamara(ui);
       const sx = W / 2 + (p.cabeza[0] - cam.x) * cam.z, sy = H / 2 + (p.cabeza[1] - cam.y) * cam.z;
       const td = tPal(4, 'dopamina');
       M.rayosX(ui, sx, sy - 60, 280, prog(k, 0.1, 0.5), (c, r) => { M.ANAT.cerebro(c, r * 0.85, t); dopamina(c, 0, -10, 170, prog(t, td - 0.2, td + 0.5), t, 34); });
     } },
   { a: 5, nombre: '8 · Presiente: la dopamina llega antes del pico', dibuja(t, e) {
       const k = t - e.ini, pose = { x: SOFI_X, y: SOFI_Y, expr: M.mezclaExpr(M.EXPRH.pensativo, M.EXPRH.sonrisa, prog(k, 2.4, 3.4)), mira: [0.3, -0.4] };
-      const cam = medio(pose, 1.0 + k * 0.03, 0, 140); M.pintaFondo(ui, CUARTO(), cam, 0.75); M.camara(ui, cam); const p = sofi(ui, pose, t); M.sinCamara(ui);
-      const kc = lerp(0.12, 0.62, k / (e.fin - e.ini)); barraCancion(ui, 140, 1380, 800, kc, 0.72, t);
-      const tp = tPal(5, 'antes'); dopamina(ui, 540, 1010 - 340, 280, prog(t, tp - 0.1, tp + 0.6), t, 30);
-      if (t > tp) M.flecha(ui, 140 + kc * 800, 1240, PI / 2, prog(t, tp, tp + 0.3), t, 70);
+      const cam = medio(pose, 1.0 + k * 0.03, 0, 0); M.pintaFondo(ui, CUARTO(), cam, 0.75); M.camara(ui, cam); const p = sofi(ui, pose, t); M.sinCamara(ui);
+      const kc = lerp(0.12, 0.62, k / (e.fin - e.ini)); barraCancion(ui, 140, 1580, 800, kc, 0.72, t);
+      const tp = tPal(5, 'antes'); dopamina(ui, 540, 860, 280, prog(t, tp - 0.1, tp + 0.6), t, 30);
+      if (t > tp) M.flecha(ui, 140 + kc * 800, 1440, PI / 2, prog(t, tp, tp + 0.3), t, 70);
     } },
   { a: 6, nombre: '9 · Antepasados peludos', dibuja(t, e) {
       const k = t - e.ini, cam = { x: 900, y: 1350, z: 1.15 + k * 0.04 }; M.pintaFondo(ui, MONTE(), cam, 0.7); M.camara(ui, cam);
       antepasado(ui, 700, 1820, 1.2, 0, t); antepasado(ui, 1250, 1760, 0.95, 0, t + 1); M.sinCamara(ui); M.recuerdo(ui, 1);
     } },
   { a: 7, nombre: '10 · Gato que se eriza', dibuja(t, e) {
-      const k = t - e.ini, cam = { x: 900, y: 1450, z: 1.35 + k * 0.04 }; M.pintaFondo(ui, CUARTO(), cam, 0.7); M.camara(ui, cam);
+      const k = t - e.ini, cam = { x: 860, y: 1420, z: 1.0 + k * 0.03 }; M.pintaFondo(ui, CUARTO(), cam, 0.7); M.camara(ui, cam);
       const te = tPal(7, 'eriza'), ke = suave(prog(t, te - 0.1, te + 0.4)), g = { x: 920, y: 1780, s: 1.4 * (1 + 0.14 * ke), dir: -1, fase: 0, paso: 0, agachado: 0, cola: { ang: lerp(-1.9, -1.5, ke), curl: lerp(0.7, 0.05, ke), ancho: lerp(1, 1.8, ke) * 46 }, expr: M.mezclaExpr(M.EXPR.normal, M.EXPR.sorpresa, ke), cuerpoRot: 0 };
       M.gato(ui, M.PELAJES.gris, 'gris', g, t);
       if (ke > 0) { ui.save(); ui.strokeStyle = M.alfa('#f2f2f2', 0.7 * ke); ui.lineWidth = 4; ui.lineCap = 'round'; const R = M.rng(3);
@@ -315,11 +315,11 @@ const ESCENAS = [
       const k = t - e.ini, cam = { x: 800, y: 1250, z: 1.12 + k * 0.03 }; M.pintaFondo(ui, CONC(), cam, 0.7); M.camara(ui, cam);
       const pa = { x: 540, y: 1840, s: 0.92, expr: DISFRUTA, cabezaRot: Math.sin(t * 2.5) * 0.06 }, pb = { x: 1080, y: 1840, s: 0.95, expr: M.EXPRH.pensativo, brazos: 'cruzados', mira: [-0.5, 0] };
       const p = sofi(ui, pa, t); M.humano(ui, AMIGO, pb, t);
-      dopamina(ui, p.cabeza[0], p.cabeza[1] + 300, 200, prog(k, 0.3, 0.8), t, 20); M.sinCamara(ui);
+      dopamina(ui, p.cabeza[0], p.cabeza[1] - 20, 200, prog(k, 0.3, 0.8), t, 20); M.sinCamara(ui);
     } },
   { a: () => tPal(8, 'conexiones') - 0.9, nombre: '13 · Rayos X: más conexiones entre oír y sentir', dibuja(t, e) {
       const k = t - e.ini, pose = { x: SOFI_X, y: SOFI_Y, expr: DISFRUTA, cabezaRot: Math.sin(t * 2.5) * 0.04 };
-      const cam = caraCam(pose, 0.72 + k * 0.02, 0, 120); M.pintaFondo(ui, CONC(), cam, 0.8); M.camara(ui, cam); const p = sofi(ui, pose, t); M.sinCamara(ui);
+      const cam = caraCam(pose, 0.72 + k * 0.02, 0, -40); M.pintaFondo(ui, CONC(), cam, 0.8); M.camara(ui, cam); const p = sofi(ui, pose, t); M.sinCamara(ui);
       const sx = W / 2 + (p.cabeza[0] - cam.x) * cam.z, sy = H / 2 + (p.cabeza[1] - cam.y) * cam.z;
       const to = tPal(8, 'oye'), ts = tPal(8, 'siente'), tc = tPal(8, 'conexiones');
       M.rayosX(ui, sx, sy - 60, 300, prog(k, 0.1, 0.5), (c, r) => { M.ANAT.cerebro(c, r * 0.85, t, 0.6);
@@ -339,7 +339,7 @@ const ESCENAS = [
     } },
   { a: 10, nombre: '15 · Sígueme', dibuja(t, e) {
       const k = t - e.ini, ts = tPal(10, 'sígueme'), pose = { x: SOFI_X, y: SOFI_Y, expr: M.EXPRH.sonrisa, brazos: t > ts + 0.2 && t < ts + 1.8 ? 'saludar' : 'reposo', mira: [0, 0] };
-      const cam = medio(pose, 1.0 + k * 0.03, 0, 60); M.pintaFondo(ui, CUARTO(), cam, 0.75); M.camara(ui, cam); sofi(ui, pose, t); M.sinCamara(ui);
+      const cam = medio(pose, 1.0 + k * 0.03, 110, -90); M.pintaFondo(ui, CUARTO(), cam, 0.75); M.camara(ui, cam); sofi(ui, pose, t); M.sinCamara(ui);
     } },
   { a: () => tPal(10, 'brazo') - 0.15, nombre: '16 · Fíjate en tu brazo', dibuja(t, e) { tomaBrazo(t, 0); } },
   { a: () => DUR - 1.2, nombre: '17 · Cuarto (vuelve al inicio)', dibuja: t => tomaCuarto(t - DUR) },

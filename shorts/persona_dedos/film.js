@@ -391,6 +391,7 @@ window.cuadro = t => {
   const e = ESCENAS.findLast(x => t >= x.ini) || ESCENAS[0];
   M.sinCamara(ui); ui.clearRect(0, 0, W, H); ui.save(); e.dibuja(t, e); ui.restore(); M.sinCamara(ui);
   M.vineta(ui, 0.22);
+  { const kv = prog(t, L(9).ini - 0.25, L(9).ini) * (1 - prog(t, L(10).ini - 0.25, L(10).ini)); if (kv > 0) { const g = ui.createLinearGradient(0, 0, 0, 520); g.addColorStop(0, `rgba(20,25,35,${0.42 * kv})`); g.addColorStop(1, 'rgba(20,25,35,0)'); ui.fillStyle = g; ui.fillRect(0, 0, W, 520); } }
   if (t < L(10).fin + 0.3) M.subtitulos(ui, TROZOS, t, { y: 250, tam: 62 });
   const kd = prog(t, 0.3, 0.6) * (1 - prog(t, 4.3, 4.6)); if (kd > 0) { ui.save(); ui.globalAlpha = kd; ui.font = '700 34px Poppins'; ui.textAlign = 'center'; ui.fillStyle = 'rgba(255,255,255,0.75)'; ui.shadowColor = 'rgba(0,0,0,0.35)'; ui.shadowBlur = 8; ui.fillText('DÍA 1 · LO QUE TU CUERPO HACE SOLO', W / 2, 150); ui.restore(); }
   M.marca(ui, '@xanderrr', 1390);
