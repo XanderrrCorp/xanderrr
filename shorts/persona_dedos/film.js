@@ -134,13 +134,15 @@ const lavaplatos = (ctx, x, y, t) => {
 const DEDOS = [{ x: -112, w: 66, l: 250, a: -0.10 }, { x: -38, w: 70, l: 285, a: -0.03 }, { x: 36, w: 68, l: 265, a: 0.03 }, { x: 104, w: 58, l: 205, a: 0.11 }];
 const dedoPts = (d, f = 1, curl = 0) => { const w = d.w * f, l = d.l * (1 - 0.42 * curl); return [[-w / 2, 30], [-w / 2 * 0.99, -l * 0.5], [-w / 2 * 0.92, -l + w * 0.5], [-w * 0.3, -l + w * 0.1], [0, -l], [w * 0.3, -l + w * 0.1], [w / 2 * 0.92, -l + w * 0.5], [w / 2 * 0.99, -l * 0.5], [w / 2, 30]]; };
 const rotPts = (pts, a, ox, oy) => pts.map(([x, y]) => [ox + x * Math.cos(a) - y * Math.sin(a), oy + x * Math.sin(a) + y * Math.cos(a)]);
-const surcos = (c, d, curl, k, R) => {   // arrugas en la yema (coords del dedo)
+const surcos = (c, d, curl, k, R) => {   // arrugas en la yema (coords del dedo): pliegues suaves, casi paralelos, con relieve
   const l = d.l * (1 - 0.42 * curl), w = d.w;
-  for (let j = 0; j < 7; j++) { const y = -l + w * 0.32 + j * (l * 0.42 - w * 0.3) / 6, amp = 4 + R() * 4;
-    const pts = []; for (let i = 0; i <= 8; i++) { const x = lerp(-w * 0.42, w * 0.42, i / 8); pts.push([x, y + Math.sin(i * 1.7 + j * 2.3 + R()) * amp + (j % 2 ? 3 : -3) * Math.cos(i)]); }
-    M.trazo(c, pts, false); c.strokeStyle = `rgba(140,70,70,${0.55 * k})`; c.lineWidth = 3.2; c.stroke();
-    c.save(); c.translate(0, 3.5); M.trazo(c, pts, false); c.strokeStyle = `rgba(255,236,226,${0.55 * k})`; c.lineWidth = 2.2; c.stroke(); c.restore(); }
-  for (let j = 0; j < 3; j++) { const x = (j - 1) * w * 0.22; M.trazo(c, [[x, -l + w * 0.25], [x + 3, -l + w * 0.6], [x - 2, -l + w * 1.0]], false); c.strokeStyle = `rgba(140,70,70,${0.4 * k})`; c.lineWidth = 2.5; c.stroke(); }
+  for (let j = 0; j < 6; j++) { const y = -l + w * 0.38 + j * (l * 0.4 - w * 0.3) / 5, amp = 3 + R() * 3, ph = R() * TAU;
+    const pts = []; for (let i = 0; i <= 12; i++) { const u = i / 12, x = lerp(-w * 0.44, w * 0.44, u); pts.push([x, y - Math.sin(PI * u) * (6 + j) + Math.sin(u * 7 + ph) * amp]); }
+    const P = M.curva(pts, false, 4);
+    c.save(); c.translate(0, 4); M.trazo(c, P, false); c.strokeStyle = `rgba(255,238,228,${0.6 * k})`; c.lineWidth = 4; c.stroke(); c.restore();
+    M.trazo(c, P, false); c.strokeStyle = `rgba(150,78,70,${0.5 * k})`; c.lineWidth = 3; c.stroke(); }
+  // pliegue vertical central de la yema
+  M.trazo(c, M.curva([[2, -l + w * 0.2], [-3, -l + w * 0.55], [3, -l + w * 0.95]], false, 4), false); c.strokeStyle = `rgba(150,78,70,${0.35 * k})`; c.lineWidth = 2.5; c.stroke();
 };
 const manoCache = (q, arrugada, curl) => M.cache(`mano${arrugada}${curl}`, [-260, -330, 260, 400], 1.6, c => {
   const f = arrugada ? 0.93 : 1, pielF = (c, a, b) => M.lineal(c, 0, a, 0, b, arrugada ? [[0, '#f0c7b8'], [0.5, q.piel], [1, q.sombra]] : [[0, q.luz], [0.5, q.piel], [1, q.sombra]]);
@@ -211,9 +213,167 @@ function tomaTina(t, cam, { kArr = 1, sorpresa = 0, manoY = 0 } = {}) {
   return pose;
 }
 
+// ───────────── ayudas didácticas ─────────────
+const pildora = (ctx, x, y, txt, k, { col = '#ffd632', tinta = '#2a2100', tam = 46 } = {}) => { if (k <= 0) return; const s = rebote(k); ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.font = `800 ${tam}px Poppins`; const w = ctx.measureText(txt).width + tam * 1.1, h = tam * 1.6; ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
+  ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, h / 2); ctx.fillStyle = col; ctx.fill(); ctx.shadowColor = 'transparent'; ctx.fillStyle = tinta; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, 0, 3); ctx.restore(); };
+const cronometro = (ctx, x, y, r, seg, k) => { if (k <= 0) return; const s = rebote(k); ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = 20; ctx.fillStyle = '#f4f4f0'; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.fillStyle = '#e25b4b'; ctx.fillRect(-r * 0.15, -r * 1.25, r * 0.3, r * 0.22); ctx.lineWidth = r * 0.1; ctx.strokeStyle = '#e25b4b'; ctx.beginPath(); ctx.arc(0, 0, r * 0.95, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = '#2a2a30'; ctx.lineWidth = 4; for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; ctx.beginPath(); ctx.moveTo(Math.cos(a) * r * 0.72, Math.sin(a) * r * 0.72); ctx.lineTo(Math.cos(a) * r * 0.82, Math.sin(a) * r * 0.82); ctx.stroke(); }
+  const a = -PI / 2 + seg * TAU / 60; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * r * 0.66, Math.sin(a) * r * 0.66); ctx.stroke();
+  ctx.fillStyle = '#2a2a30'; ctx.beginPath(); ctx.arc(0, 0, 9, 0, TAU); ctx.fill(); ctx.restore(); };
+const tazon = (ctx, x, y, w, t, canicas = 5, seed = 1) => { // tazón de vidrio con agua y canicas (y = borde)
+  const h = w * 0.45; ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.ellipse(x, y + h + 14, w * 0.5, 26, 0, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(x - w / 2, y); ctx.quadraticCurveTo(x - w / 2, y + h + 10, x, y + h + 10); ctx.quadraticCurveTo(x + w / 2, y + h + 10, x + w / 2, y); ctx.closePath();
+  ctx.fillStyle = 'rgba(200,230,240,0.35)'; ctx.fill(); ctx.save(); ctx.clip();
+  ctx.fillStyle = 'rgba(110,180,215,0.55)'; ctx.fillRect(x - w / 2, y + h * 0.18 + Math.sin(t * 2) * 3, w, h);
+  const R = rng(seed); for (let i = 0; i < canicas; i++) { const cx = x - w * 0.3 + R() * w * 0.6, cy = y + h * 0.55 + R() * h * 0.3; canica(ctx, cx, cy, 26, ['#e2574c', '#3d8fd6', '#f0c03c', '#4fb06a', '#9a6ad8'][i % 5]); }
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(x, y, w / 2, 26, 0, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(x - w * 0.38, y + 30); ctx.quadraticCurveTo(x - w * 0.36, y + h * 0.7, x - w * 0.15, y + h * 0.85); ctx.stroke(); ctx.restore(); };
+const canica = (ctx, x, y, r, col) => { ctx.fillStyle = M.radial(ctx, x - r * 0.35, y - r * 0.35, r * 1.3, [[0, '#ffffff'], [0.25, col], [1, M.mezclaColor(col, '#000000', 0.5)]]); ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); };
+// contenido de rayos X de un dedo (coords locales del círculo, dedo vertical con la yema arriba). kv = encogimiento de vasos, corte = nervio cortado
+const dedoXR = (c, r, t, { kv = 0, corte = 0, kArr = 0, brilloN = 1 } = {}) => {
+  const w = 210, top = -r * 0.8;
+  c.fillStyle = 'rgba(120,170,255,0.18)'; c.beginPath(); c.roundRect(-w / 2, top, w, r * 2, w / 2); c.fill();
+  M.neon(c, [[-w / 2, r], [-w / 2, top + w / 2], [-w * 0.3, top + 6], [0, top], [w * 0.3, top + 6], [w / 2, top + w / 2], [w / 2, r]], '#9cc4ff', 4, false, 0.7);
+  // huesos
+  c.fillStyle = 'rgba(200,220,255,0.30)'; for (const [y0, h, ww] of [[top + 50, 90, 70], [top + 160, 140, 80]]) { c.beginPath(); c.roundRect(-ww / 2, y0, ww, h, 20); c.fill(); }
+  // vasos (rojos) que se encogen
+  const g = lerp(13, 4, kv);
+  for (const s of [-1, 1]) M.neon(c, [[s * 72, r], [s * 74, top + 170], [s * 66, top + 80], [s * 34, top + 34], [0, top + 26]], '#ff5a6a', g, false, lerp(1, 0.55, kv));
+  for (let i = 0; i < 3; i++) M.neon(c, [[-50 + i * 50, top + 120], [-40 + i * 40, top + 70], [-20 + i * 20, top + 44]], '#ff7a84', g * 0.6, false, lerp(0.9, 0.4, kv));
+  // nervio (amarillo) con pulsos
+  const nervio = [[-28, r], [-30, top + 180], [-22, top + 90], [-6, top + 40]];
+  if (corte > 0) { M.neon(c, nervio.slice(0, 2).concat([[-14, top + 240]]), '#ffd84a', 5, false, brilloN); M.neon(c, [[-14, top + 200], [-8, top + 90], [0, top + 40]], '#ffd84a', 5, false, 0.25);
+    c.save(); c.translate(-14, top + 220); c.strokeStyle = `rgba(255,80,80,${corte})`; c.lineWidth = 12; c.lineCap = 'round'; c.beginPath(); c.moveTo(-30, -30); c.lineTo(30, 30); c.moveTo(30, -30); c.lineTo(-30, 30); c.stroke(); c.restore(); }
+  else { M.neon(c, nervio, '#ffd84a', 5, false, brilloN); const P = M.curva(nervio, false, 12);
+    for (let k = 0; k < 3; k++) { const s = (t * 0.8 + k / 3) % 1, p = P[Math.floor((1 - s) * (P.length - 1))]; c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = M.radial(c, p[0], p[1], 26, [[0, 'rgba(255,250,200,0.95)'], [1, 'rgba(255,220,80,0)']]); c.fillRect(p[0] - 26, p[1] - 26, 52, 52); c.restore(); } }
+  // surcos en la piel de la yema
+  if (kArr > 0) for (let j = 0; j < 5; j++) { const y = top + 26 + j * 24; M.neon(c, [[-w * 0.42, y + 10], [-w * 0.15, y + 2 * Math.sin(j)], [w * 0.15, y - 2], [w * 0.42, y + 10]], '#e8f0ff', 3, false, 0.9 * kArr); }
+};
+
 // ───────────── escenas ─────────────
+const fin = e => e.fin;
 const ESCENAS = [
-  { a: 0, nombre: '0 · Tina: mira sus dedos (loop)', dibuja: t => tomaTina(t, { x: 980, y: 1180, z: 1.25 + Math.sin(t * 0.4) * 0.02 }) },
+  { a: 0, nombre: '0 · Tina: mira sus dedos (loop)', dibuja: t => tomaTina(t, { x: 1000, y: 1110, z: 1.3 + 0.012 * Math.sin(t * 0.5) }) },
+  { a: () => tPal(0, 'empapen') - 0.35, nombre: '1 · Yemas arrugadas = llanta', dibuja(t, e) {
+      const f = BANO(), k = t - e.ini, cam = { x: 900, y: 1000, z: 1.0 + k * 0.03 }; fondoYCam(f, cam, 0.4);
+      const pose = { x: 770, y: 1480, s: 1.6, rot: -0.1 + Math.sin(t) * 0.01, k: 1 }; mano(ui, pose);
+      const tl = tPal(0, 'llantas'), kl = prog(t, tl - 0.4, tl + 0.2);
+      banda(ui, lerp(1650, 1310, suave(kl)), 1050, 170, 520, t, kl);
+      const y1 = yema(pose, 1); M.resaltar(ui, [[y1[0] - 90, y1[1] - 110], [y1[0] + 90, y1[1] - 110], [y1[0] + 100, y1[1] + 150], [y1[0] - 100, y1[1] + 150]], prog(t, tl - 0.3, tl + 0.3), t);
+    } },
+  { a: 1, nombre: '2 · Lo controlan tus nervios', dibuja(t, e) {
+      const k = t - e.ini, pose = tomaTina(t, { x: 1000 + k * 10, y: 1060, z: 1.45 + k * 0.03 }, { kArr: 0.4 });
+      const tn = tPal(1, 'nervios'), kn = prog(t, tn - 0.5, tn + 0.2), cab = [900, 1000];
+      if (kn > 0) { M.neon(ui, [cab, [960, 1180], [1080, 1330], [1150, 1300], yema(pose, 1)], '#ffd84a', 6, false, kn);
+        ui.save(); ui.globalCompositeOperation = 'lighter'; ui.fillStyle = M.radial(ui, 900, 880, 200, [[0, `rgba(255,230,140,${0.6 * kn})`], [1, 'rgba(255,230,140,0)']]); ui.fillRect(700, 680, 400, 400); ui.restore();
+        const P = M.curva([cab, [960, 1180], [1080, 1330], [1150, 1300], yema(pose, 1)], false, 12); for (let i = 0; i < 3; i++) { const s = (t * 0.9 + i / 3) % 1, p = P[Math.floor(s * (P.length - 1))]; ui.save(); ui.globalCompositeOperation = 'lighter'; ui.fillStyle = M.radial(ui, p[0], p[1], 34, [[0, `rgba(255,250,210,${kn})`], [1, 'rgba(255,220,80,0)']]); ui.fillRect(p[0] - 34, p[1] - 34, 68, 68); ui.restore(); } }
+    } },
+  { a: 2, nombre: '3 · Mano bajo el agua, un rato', dibuja(t, e) {
+      const f = BANO(), k = t - e.ini, cam = { x: 900, y: 1300, z: 1.25 + k * 0.04 }; fondoYCam(f, cam, 0.5);
+      tina(ui, 900, 1380, t, 1700);
+      const pose = { x: 900, y: 1420 - k * 6, s: 1.3, rot: 0.05, k: prog(k, 0.3, 1.8) * 0.6 }; mano(ui, pose);
+      ui.fillStyle = 'rgba(110,180,215,0.45)'; ui.fillRect(0, 1450, 1800, 900);
+      const R = rng(4); for (let i = 0; i < 14; i++) { const s = (t * 0.5 + R()) % 1; ui.strokeStyle = `rgba(255,255,255,${0.6 * (1 - s)})`; ui.lineWidth = 3; ui.beginPath(); ui.arc(700 + R() * 400, 1900 - s * 420, 8 + R() * 10, 0, TAU); ui.stroke(); }
+      cronometro(ui, 1230, 820, 95, k * 18, prog(k, 0.2, 0.6));
+    } },
+  { a: () => tPal(2, 'vasos') - 0.4, nombre: '4 · Rayos X: los vasos se encogen', dibuja(t, e) {
+      const f = BANO(), k = t - e.ini, cam = { x: 900, y: 1150, z: 1.5 + k * 0.03 }; fondoYCam(f, cam, 0.5);
+      const pose = { x: 900, y: 1500, s: 1.6, rot: 0, k: 0.3 }; mano(ui, pose);
+      const te = tPal(2, 'encogen'), kv = prog(t, te - 0.2, te + 0.6), y1 = yema(pose, 1);
+      M.rayosX(ui, y1[0], y1[1] + 60, 260, prog(t, e.ini + 0.05, e.ini + 0.4), (c, r) => {
+        dedoXR(c, r, t, { kv, brilloN: 0.7 });
+        for (const s of [-1, 1]) M.flecha(c, s * 90, -60, s < 0 ? 0 : PI, kv, t, 60); });
+    } },
+  { a: 3, nombre: '5 · La yema se desinfla y se pliega', dibuja(t, e) {
+      const f = BANO(), k = t - e.ini, cam = { x: 860, y: 860, z: 1.0 + k * 0.04 }; fondoYCam(f, cam, 0.35);
+      const ts = tPal(3, 'surcos'), kA = suave(prog(t, e.ini + 0.3, ts + 0.3));
+      const pose = { x: 900, y: 1750, s: 3.2, rot: 0.04, k: kA }; mano(ui, pose);
+      const y1 = yema(pose, 1); M.resaltar(ui, [[y1[0] - 130, y1[1] - 170], [y1[0] + 130, y1[1] - 170], [y1[0] + 150, y1[1] + 260], [y1[0] - 150, y1[1] + 260]], prog(t, ts - 0.2, ts + 0.4), t);
+      M.flecha(ui, y1[0] - 150, y1[1] + 60, 0, prog(t, ts, ts + 0.3), t);
+    } },
+  { a: 4, nombre: '6 · Nervio dañado: no se arruga', dibuja(t, e) {
+      const f = BANO(), k = t - e.ini, cam = { x: 900, y: 1000, z: 1.0 + k * 0.03 }; fondoYCam(f, cam, 0.3);
+      const td = tPal(4, 'dañado'), tn = tPal(4, 'arruga'), kc = prog(t, td - 0.1, td + 0.3);
+      M.rayosX(ui, 650, 1130, 225, prog(t, e.ini + 0.05, e.ini + 0.4), (c, r) => dedoXR(c, r, t, { kArr: 1 }));
+      M.rayosX(ui, 1150, 1130, 225, prog(t, e.ini + 0.25, e.ini + 0.6), (c, r) => dedoXR(c, r, t, { corte: kc, kArr: 0, brilloN: 1 }));
+      pildora(ui, 650, 1420, 'nervio sano', prog(t, e.ini + 0.4, e.ini + 0.8), { col: '#ffffff', tam: 40 });
+      pildora(ui, 1150, 1420, 'nervio dañado', prog(t, td, td + 0.3), { col: '#ff8a7a', tam: 40 });
+      M.flecha(ui, 1150, 930, PI / 2, prog(t, tn, tn + 0.3), t, 80);
+    } },
+  { a: 5, nombre: '7 · Manos y pies', dibuja(t, e) {
+      const f = BANO(), k = t - e.ini, cam = { x: 900 + k * 12, y: 1250, z: 1.05 + k * 0.02 }; fondoYCam(f, cam, 0.7);
+      persona({ x: 1150, y: 1310, s: 0.8, sonrisa: 0.6, mira: -0.8 }, t);
+      // pies que salen de la espuma al otro extremo
+      for (const [px, a] of [[430, -0.25], [530, 0.1]]) { ui.save(); ui.translate(px, 1360); ui.rotate(a); M.pega(ui, M.cache('pie', [-70, -200, 70, 40], 1.6, c => {
+          M.pelaje(c, [[-50, 30], [-58, -90], [-52, -150], [-30, -185], [0, -192], [30, -185], [52, -150], [58, -90], [50, 30]], { seed: 61, pelo: 0, textura: 0.8, claro: PIEL.luz, oscuro: PIEL.sombra, sombra: 0.22, fill: c => M.lineal(c, 0, -190, 0, 30, [[0, '#f0c7b8'], [1, PIEL.sombra]]) });
+          for (let i = 0; i < 5; i++) { c.fillStyle = PIEL.piel; c.beginPath(); c.ellipse(-36 + i * 18, -186 + Math.abs(i - 1) * 6, 11, 14, 0, 0, TAU); c.fill(); c.strokeStyle = 'rgba(140,70,70,0.5)'; c.lineWidth = 2; c.stroke(); }
+          c.strokeStyle = 'rgba(140,70,70,0.5)'; c.lineWidth = 2.5; for (let j = 0; j < 5; j++) { c.beginPath(); c.moveTo(-40, -150 + j * 14); c.quadraticCurveTo(0, -144 + j * 14 + (j % 2 ? 6 : -6), 40, -150 + j * 14); c.stroke(); } })); ui.restore(); }
+      tina(ui, 900, 1380, t, 1700);
+      const pose = { x: 1350, y: 1150, s: 0.55, rot: 0.1, k: 1 }; mano(ui, pose);
+      const tm = tPal(5, 'manos'), ta = tPal(5, 'agarrar');
+      M.resaltar(ui, [[340, 1130], [620, 1130], [640, 1300], [330, 1300]], prog(t, tm, tm + 0.4), t);
+      M.resaltar(ui, [[1240, 960], [1470, 960], [1480, 1130], [1230, 1130]], prog(t, tm + 0.25, tm + 0.65), t);
+      pildora(ui, 1350, 870, 'agarrar', prog(t, ta - 0.1, ta + 0.2), { tam: 40 });
+      pildora(ui, 480, 1040, 'pisar', prog(t, ta + 0.5, ta + 0.8), { tam: 40 });
+    } },
+  { a: 6, nombre: '8 · Newcastle 2013: canicas mojadas', dibuja(t, e) {
+      const f = LAB(), k = t - e.ini, cam = { x: 900, y: 1250, z: 1.0 + k * 0.02 }; fondoYCam(f, cam, 0.6);
+      tazon(ui, 650, 1500, 380, t, 6, 3); tazon(ui, 1150, 1500, 380, t, Math.min(6, Math.floor(k / 0.75)), 7);
+      // mano que lleva una canica de un tazón al otro (vaivén)
+      const per = 1.5, s = (k % per) / per, ida = Math.sin(PI * s), x = lerp(650, 1150, suave(s)), y = 1300 - 220 * ida;
+      const pose = { x, y: y - 215, s: 0.9, rot: PI, k: 1, curl: 0.5 }; mano(ui, pose); const p = yema(pose, 0); canica(ui, p[0] + 10, p[1] + 20, 26, ['#e2574c', '#3d8fd6', '#f0c03c', '#4fb06a'][Math.floor(k / per) % 4]);
+      gotas(ui, p[0] - 20, p[0] + 30, p[1] + 40, t, 3);
+      pildora(ui, 900, 1960, '2013 · Newcastle', prog(t, e.ini + 0.1, e.ini + 0.5));
+      cronometro(ui, 760, 1770, 75, k * 10, prog(t, e.ini + 0.4, e.ini + 0.8));
+      const tr = tPal(6, 'rápido'); pildora(ui, 1050, 1770, '¡más rápido!', prog(t, tr, tr + 0.3), { col: '#7fe0a0', tam: 40 });
+    } },
+  { a: 7, nombre: '9 · Los surcos sacan el agua', dibuja(t, e) {
+      const f = BANO(), k = t - e.ini, cam = { x: 900, y: 900, z: 1.0 + k * 0.04 }; fondoYCam(f, cam, 0.35);
+      const pose = { x: 900, y: 1750, s: 3.2, rot: 0.04, k: 1 }; mano(ui, pose); const y1 = yema(pose, 1), ta = tPal(7, 'agua'), ka = prog(t, ta - 0.3, ta + 0.2);
+      for (let i = 0; i < 5; i++) { const yy = y1[1] - 60 + i * 50; for (const s of [-1, 1]) { M.neon(ui, [[y1[0] + s * 20, yy], [y1[0] + s * 140, yy + 6], [y1[0] + s * 260, yy - 10]], '#7fd0ff', 6, false, ka);
+          const q = (t * 1.2 + i * 0.2) % 1; ui.fillStyle = `rgba(190,235,255,${ka * (1 - q)})`; ui.beginPath(); ui.arc(y1[0] + s * (40 + q * 260), yy + 2, 10, 0, TAU); ui.fill(); } }
+    } },
+  { a: () => tPal(7, 'como') - 0.2, nombre: '10 · Llanta bajo la lluvia', dibuja(t, e) {
+      const f = CALLE(), k = t - e.ini, cam = { x: 900 + k * 25, y: 1450, z: 1.15 + k * 0.03 }; fondoYCam(f, cam, 0.5);
+      // carrocería
+      ui.fillStyle = '#b23a3a'; ui.beginPath(); ui.roundRect(300, 1050, 1400, 330, 80); ui.fill(); ui.fillStyle = '#8f2a2a'; ui.fillRect(300, 1300, 1400, 80);
+      ui.fillStyle = '#0d0e12'; ui.beginPath(); ui.arc(900, 1420, 250, PI, TAU); ui.fill();
+      llanta(ui, 900, 1440, 220, t, prog(k, 0.2, 0.6));
+      lluvia(ui, t); ui.fillStyle = 'rgba(160,190,230,0.25)'; ui.beginPath(); ui.ellipse(900, 1665, 420, 30, 0, 0, TAU); ui.fill();
+      const tl = tPal(7, 'llanta'); M.resaltar(ui, [[660, 1250], [1140, 1250], [1180, 1700], [620, 1700]], prog(t, tl - 0.2, tl + 0.4), t);
+      M.sinCamara(ui); lluvia(ui, t + 3, 60, 'rgba(210,225,255,0.35)');
+    } },
+  { a: 8, nombre: '11 · Otro estudio no lo repitió', dibuja(t, e) {
+      const f = LAB(), k = t - e.ini, cam = { x: 900, y: 1250, z: 1.0 + k * 0.03 }; fondoYCam(f, cam, 0.6);
+      mano(ui, { x: 640, y: 1350, s: 0.8, rot: -0.1, k: 1 }); mano(ui, { x: 1160, y: 1350, s: 0.8, rot: 0.1, k: 0, espejo: true });
+      cronometro(ui, 640, 1840, 75, 20, prog(k, 0.2, 0.5)); cronometro(ui, 1160, 1840, 75, 20, prog(k, 0.35, 0.65));
+      const tn = tPal(8, 'repetirlo'), td = tPal(8, 'discute');
+      ui.save(); ui.font = '800 150px Poppins'; ui.textAlign = 'center'; ui.fillStyle = `rgba(255,255,255,${prog(t, tn - 0.2, tn + 0.2)})`; ui.shadowColor = 'rgba(0,0,0,0.4)'; ui.shadowBlur = 20; ui.fillText('=', 900, 1420); ui.restore();
+      const kq = prog(t, td - 0.4, td); if (kq > 0) { ui.save(); ui.translate(900, 900); ui.scale(rebote(kq), rebote(kq)); ui.rotate(Math.sin(t * 3) * 0.08); ui.font = '800 260px Poppins'; ui.textAlign = 'center'; ui.textBaseline = 'middle';
+        ui.shadowColor = '#ffd632'; ui.shadowBlur = 40; ui.fillStyle = '#ffd632'; ui.fillText('?', 0, 0); ui.restore(); }
+      pildora(ui, 900, 700, 'otro estudio', prog(t, e.ini + 0.1, e.ini + 0.5), { col: '#ffffff', tam: 40 });
+    } },
+  { a: 9, nombre: '12 · Agarre para lo mojado', dibuja(t, e) {
+      const f = COCINA(), k = t - e.ini, cam = { x: 900, y: 1350, z: 1.1 + k * 0.04 }; fondoYCam(f, cam, 0.6);
+      const sube = suave(prog(k, 0.3, 1.6)), vy = lerp(1560, 1280, sube);
+      // vaso mojado
+      ui.save(); ui.fillStyle = 'rgba(210,235,245,0.55)'; ui.beginPath(); ui.moveTo(780, vy - 260); ui.lineTo(1020, vy - 260); ui.lineTo(990, vy + 160); ui.lineTo(810, vy + 160); ui.closePath(); ui.fill();
+      ui.strokeStyle = 'rgba(255,255,255,0.85)'; ui.lineWidth = 6; ui.stroke(); ui.fillStyle = 'rgba(110,180,215,0.5)'; ui.fillRect(800, vy - 40, 200, 190); ui.restore();
+      lavaplatos(ui, 900, 1600, t);
+      ui.fillStyle = 'rgba(110,180,215,0.35)'; ui.fillRect(300, 1640, 1200, 500);
+      const pose = { x: 1000, y: vy + 40, s: 0.85, rot: -0.35, k: 1, curl: 0.55 }; mano(ui, pose);
+      gotas(ui, 820, 980, vy + 170, t, 6);
+      const tg = tPal(9, 'agarre'); pildora(ui, 900, 900, 'agarre', prog(t, tg - 0.1, tg + 0.2), { tam: 48 });
+    } },
+  { a: 10, nombre: '13 · Sígueme (tina)', dibuja(t, e) {
+      const k = t - e.ini; tomaTina(t, { x: 960, y: 1060, z: 1.55 - k * 0.04 }, { kArr: 1 });
+    } },
+  { a: () => DUR - 2.6, nombre: '14 · Tina: vuelve al inicio', dibuja: t => tomaTina(t - DUR, { x: 1000, y: 1110, z: 1.3 + 0.012 * Math.sin((t - DUR) * 0.5) }) },
 ];
 ESCENAS.forEach(e => { const v = typeof e.a === 'function' ? e.a() : e.a === 0 ? 0 : Number.isInteger(e.a) ? L(e.a).ini - 0.12 : e.a; e.ini = Math.round(v * 30) / 30; });
 ESCENAS.forEach((e, i) => { e.fin = ESCENAS[i + 1] ? ESCENAS[i + 1].ini : DUR; });
