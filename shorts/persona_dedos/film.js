@@ -57,13 +57,13 @@ const BANO = () => M.fondo('bano', 1800, 2300, (c, R) => {
 
 // tina en primer plano (nítida) con espuma; y = borde superior
 const tina = (ctx, x, y, t, w = 1500) => {
-  M.pega(ctx, M.cache('tina' + w, [x - w / 2 - 40, y - 60, x + w / 2 + 40, y + 900], 1.3, c => {
+  ctx.save(); ctx.translate(x, y); M.pega(ctx, M.cache('tina' + w, [-w / 2 - 40, -60, w / 2 + 40, 900], 1.3, c => { const x = 0, y = 0;
     M.pelaje(c, [[x - w / 2, y], [x + w / 2, y], [x + w / 2 - 30, y + 500], [x + w / 2 - 140, y + 760], [x - w / 2 + 140, y + 760], [x - w / 2 + 30, y + 500]], { seed: 21, pelo: 0, textura: 1.2, claro: '#ffffff', oscuro: '#8aa2a8', sombra: 0.25,
       fill: c => M.lineal(c, 0, y, 0, y + 760, [[0, '#ffffff'], [0.4, '#eef3f3'], [1, '#c2d0d2']]) });
     c.fillStyle = M.lineal(c, 0, y - 22, 0, y + 30, [[0, '#ffffff'], [1, '#d6e0e1']]); c.beginPath(); c.roundRect(x - w / 2 - 30, y - 22, w + 60, 52, 26); c.fill();
     c.fillStyle = 'rgba(255,255,255,0.5)'; c.beginPath(); c.ellipse(x + w * 0.2, y + 200, w * 0.18, 40, -0.05, 0, TAU); c.fill();
     for (const s of [-1, 1]) { c.fillStyle = '#d8b46a'; c.beginPath(); c.ellipse(x + s * (w / 2 - 170), y + 790, 50, 34, 0, 0, TAU); c.fill(); }
-  }));
+  })); ctx.restore();
   // espuma: burbujas que se mueven un poco
   const R = rng(5); ctx.save();
   for (let k = 0; k < 110; k++) { const bx = x - w / 2 + 40 + R() * (w - 80), by = y - 10 - R() * 40 * Math.sin(PI * (bx - x + w / 2) / w), r = 12 + R() * 24 + Math.sin(t * 1.3 + k) * 2;
